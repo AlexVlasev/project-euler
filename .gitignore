@@ -1,2 +1,17 @@
-main*.py
+# Folders
+
 prototypes/
+private/
+.vscode/
+__pycache__/
+
+# Files
+
+data/*
+solutions/*
+main*.py
+
+# Exceptions
+
+!solutions/.gitkeep
+!data/.gitkeep
