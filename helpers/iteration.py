@@ -1,4 +1,12 @@
-def product(iterable, mod=None):
+from functools import reduce
+from itertools import chain, combinations
+from typing import Callable
+from collections.abc import Iterable, Iterator
+
+from helpers.utils import sign
+
+
+def product(iterable: Iterable[int], mod: int | None = None) -> int:
     """
     Multiply a sequence of numbers with optional modding.
     """
@@ -11,28 +19,35 @@ def product(iterable, mod=None):
             prod *= x
     return prod
 
-def subsets(iterable):
+
+def subsets[T](iterable: Iterable[T]) -> list[list[T]]:
     """
     Obtain the subsets (as lists) of an iterable.
     The items are assumed to be different.
     """
-    _subsets = [[]]
+    result: list[list[T]] = [[]]
     for e in iterable:
-        _new_subsets = [[*s] for s in _subsets]
-        _new_subsets.extend([*s, e] for s in _subsets)
-        _subsets = _new_subsets
-    return _subsets
+        result += [[*s, e] for s in result]
+    return result
 
-def sumAitken(next_term_function):
+
+def powerset[T](iterable: Iterable[T]) -> Iterator[tuple[T, ...]]:
+    """
+    Obtain the subsets of an iterable as an iterator to save memory
+    """
+    s = list(iterable)
+    return chain.from_iterable(combinations(s, r) for r in range(len(s) + 1))
+
+
+def sum_aitken(next_term_function: Callable) -> float | None:
     """
     Implementation from Wikipedia.
     """
-    x0 = 0                         
-    tolerance = pow(10, -12) # desired precision
-    epsilon = pow(10, -16) # min division number
+    x0 = 0
+    tolerance = pow(10, -12)  # desired precision
+    epsilon = pow(10, -16)  # min division number
 
     max_iterations = 20
-    found_solution = False
     for _ in range(1, max_iterations + 1):
         x1 = next_term_function(x0)
         x2 = next_term_function(x1)
@@ -42,14 +57,77 @@ def sumAitken(next_term_function):
             print('WARNING: denominator is too small')
             break
 
-        aitkenX = x2 - (x2 - x1) ** 2 /denominator
-        if abs(aitkenX - x2) < tolerance:
-            print("The fixed point is ", aitkenX)
-            found_solution = True
-            break
+        x = x2 - (x2 - x1) ** 2 / denominator
+        if abs(x - x2) < tolerance:
+            print("The fixed point is ", x)
+            return x
 
-        x0 = aitkenX
+        x0 = x
 
-    if not found_solution:
-        print("Warning: Not able to find solution to within the desired tolerance of ", tolerance)
-        print("The last computed extrapolate was ", aitkenX)
+    print("Warning: Not able to find solution to within the desired tolerance of ", tolerance)
+    print("The last computed extrapolate was ", x)
+
+
+def windows(string, length):
+    L = len(string)
+    result = ["" for _ in range(L - length + 1)]
+    for k in range(L - length + 1):
+        result[k] = string[k : k + length]
+    return result
+
+
+def complement(list1, list2):
+    # Assumes unique elements
+    return [x for x in list2 if x not in list1]
+
+
+def newton_bisection(func, left_guess, right_guess, max_iterations=10, tolerance=0.1):
+    k = 1
+    a = float(left_guess)
+    b = float(right_guess)
+    while k <= max_iterations:
+        c = (a + b) / 2
+        if func(c) == 0.0 or (b - a) / 2 < tolerance:
+            return c
+        k += 1
+        if sign(func(c)) == sign(func(a)):
+            a = c
+        else:
+            b = c
+
+
+def cart_prod(lis_a, lis_b):
+    if type(lis_a[0]) == list:
+        cart = []
+        for a in lis_a:
+            for b in lis_b:
+                c = a[:]
+                c.append(b)
+                cart.append(c)
+        return cart
+    else:
+        cart = []
+        for a in lis_a:
+            for b in lis_b:
+                cart.append([a, b])
+        return cart
+
+
+def cartesian_product(*lists):
+    return reduce(cart_prod, lists)
+
+
+def differences(lis):
+    if len(lis) > 1:
+        diffs = []
+        for k in range(len(lis) - 1):
+            diffs.append(lis[k + 1] - lis[k])
+        return diffs
+    else:
+        return lis
+
+
+def pad_list(lis, length):
+    new = [0 for _ in range(length - len(lis))]
+    new.extend(lis)
+    return new
