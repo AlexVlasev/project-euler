@@ -8,8 +8,9 @@ __pycache__/
 # Files
 
 data/*
-solutions/*
+solutions/
 main*.py
+todo.md
 
 # Exceptions
 
