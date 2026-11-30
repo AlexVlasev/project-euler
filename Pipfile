@@ -11,6 +11,11 @@ sortedcontainers = "*"
 
 [dev-packages]
 pytest = "*"
+pytest-cov = "*"
+pyright = "*"
+hypothesis = "*"
+black = "*"
+
 
 [requires]
 python_version = "3.13"
