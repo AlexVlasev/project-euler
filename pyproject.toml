@@ -1,0 +1,10 @@
+[project]
+name = "project-euler"
+# Bump the minor version per refactor stage, the patch version for reruns within a stage;
+# `python -m runner --all --snapshot` saves results under this version
+version = "0.1.0"
+requires-python = ">=3.13"
+
+[tool.black]
+line-length = 100
+skip-string-normalization = true
