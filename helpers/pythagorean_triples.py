@@ -1,6 +1,7 @@
 import gc
 import os
 import heapq as hq
+
 from typing import Callable, Iterator, Tuple
 from collections.abc import Sequence
 
@@ -265,7 +266,7 @@ def primitive_pts(iterations=0, cutoff=0, sum_cut=False):
     triples = [sorted(list(x)) for y in triples for x in y]
     triples = [map(int, x) for x in triples]
     if sum_cut:
-        return filter(lambda x: sum(list(x)) < cutoff, triples)
+        return list(filter(lambda x: sum(list(x)) < cutoff, triples))
     else:
         return triples
 

@@ -1,9 +1,7 @@
 from functools import reduce
 from itertools import chain, combinations
 from typing import Callable
-from collections.abc import Iterable, Iterator
-
-from helpers.utils import sign
+from collections.abc import Iterable, Iterator, Sequence
 
 
 def product(iterable: Iterable[int], mod: int | None = None) -> int:
@@ -68,7 +66,7 @@ def sum_aitken(next_term_function: Callable) -> float | None:
     print("The last computed extrapolate was ", x)
 
 
-def windows(string, length):
+def windows(string: str, length: int) -> list[str]:
     L = len(string)
     result = ["" for _ in range(L - length + 1)]
     for k in range(L - length + 1):
@@ -76,12 +74,26 @@ def windows(string, length):
     return result
 
 
-def complement(list1, list2):
+def complement(list1: Iterable[object], list2: Iterable[object]) -> list[object]:
     # Assumes unique elements
     return [x for x in list2 if x not in list1]
 
 
-def newton_bisection(func, left_guess, right_guess, max_iterations=10, tolerance=0.1):
+def sign(x):
+    try:
+        return int(abs(x) / x)
+    except ZeroDivisionError:
+        print("Sign not defined!")
+        return 0
+
+
+def newton_bisection(
+    func: Callable,
+    left_guess: float,
+    right_guess: float,
+    max_iterations: int = 10,
+    tolerance: float = 0.1,
+) -> float | None:
     k = 1
     a = float(left_guess)
     b = float(right_guess)
@@ -96,7 +108,7 @@ def newton_bisection(func, left_guess, right_guess, max_iterations=10, tolerance
             b = c
 
 
-def cart_prod(lis_a, lis_b):
+def cart_prod(lis_a: list, lis_b: list) -> list:
     if type(lis_a[0]) == list:
         cart = []
         for a in lis_a:
@@ -105,19 +117,19 @@ def cart_prod(lis_a, lis_b):
                 c.append(b)
                 cart.append(c)
         return cart
-    else:
-        cart = []
-        for a in lis_a:
-            for b in lis_b:
-                cart.append([a, b])
-        return cart
+
+    cart = []
+    for a in lis_a:
+        for b in lis_b:
+            cart.append([a, b])
+    return cart
 
 
-def cartesian_product(*lists):
+def cartesian_product(*lists: list) -> list:
     return reduce(cart_prod, lists)
 
 
-def differences(lis):
+def differences(lis: Sequence[float]) -> Sequence[float]:
     if len(lis) > 1:
         diffs = []
         for k in range(len(lis) - 1):
@@ -127,7 +139,7 @@ def differences(lis):
         return lis
 
 
-def pad_list(lis, length):
+def pad_list(lis: list[int], length: int) -> list:
     new = [0 for _ in range(length - len(lis))]
     new.extend(lis)
     return new

@@ -1,9 +1,6 @@
 import time
+from typing import Callable, Any
 from functools import partial, wraps
-from typing import Callable
-
-from helpers.utils import delimiter, tup_str
-
 
 
 def cached(func: Callable) -> Callable:
@@ -38,23 +35,24 @@ def cached_with_stats(stats_obj: dict) -> Callable:
     return cached
 
 
-def timed(func):
+def timed(func: Callable) -> Callable:
     @wraps(func)
     def timed_func(*args, **kwargs):
-        print(delimiter('=', 90))
+        print('='*90)
         start = time.time()
         result = func(*args, **kwargs)
         end = time.time()
         diff = end - start
         print(result)
-        print(delimiter('=', 90))
-        print("Computing {}({}) took {:.4} seconds".format(func.__name__, tup_str(args), diff))
+        print('='*90)
+        arg_string = ', '.join(map(str, args))
+        print(f'Computing {func.__name__}({arg_string}) took {diff:.4} seconds')
         return result
 
     return timed_func
 
 
-def logged(func):
+def logged(func: Callable) -> Callable:
     @wraps(func)
     def new_func(*args, **kwargs):
         result = func(*args, **kwargs)
@@ -64,37 +62,7 @@ def logged(func):
     return new_func
 
 
-def accepts(*types):
-    def check_accepts(func):
-        assert len(types) == func.func_code.co_argcount, "Improper number of arguments"
-
-        @wraps(func)
-        def new_func(*args, **kwargs):
-            for a, t in zip(args, types):
-                assert isinstance(a, t), "Argument {} does not match {}".format(a, t)
-            return func(*args, **kwargs)
-
-        return new_func
-
-    return check_accepts
-
-
-def returns(rtype):
-    def check_returns(func):
-        @wraps(func)
-        def new_func(*args, **kwargs):
-            result = func(*args, **kwargs)
-            assert isinstance(result, rtype), "Return value {} does not match {}".format(
-                result, rtype
-            )
-            return result
-
-        return new_func
-
-    return check_returns
-
-
-def debugged(prefix=''):
+def debugged(prefix: str = '') -> Callable:
     def decorate(func):
         msg = prefix + func.__name__
 
@@ -108,7 +76,7 @@ def debugged(prefix=''):
     return decorate
 
 
-def debug(func=None, prefix=''):
+def debug(func: Callable | None = None, prefix: str = '') -> Callable:
     # Here is a version that doesn't use double function calls. David Beazley
     if func is None:
         return partial(debug, prefix=prefix)
@@ -122,35 +90,13 @@ def debug(func=None, prefix=''):
     return new_func
 
 
-def debugattr(cls):
-    # Rewrties the class's getattribute method to print(the names when executed.)
+def debugattr(cls: type) -> type:
+    # Rewrties the class's getattribute method to print its names when executed
     orig_getattribute = cls.__getattribute__
 
-    def __getattribute__(self, name):
+    def __getattribute__(name: str) -> Any:
         print("Get:", name)
-        return orig_getattribute(self, name)
+        return orig_getattribute(name)
 
     cls.__getattribute__ = __getattribute__
     return cls
-
-
-# Fibonacci period modulo m pseudocode
-# def fibonacci_period(m):
-#     if m==1:
-#         return 1
-#     if m is prime:
-#         let p=m
-#         if p==2: return 3
-#         if p==5: return 20
-#         if p equiv to 1 (mod 10) or p equiv 9 (mod 10):
-#             D = the set of even divisors of p-1
-#         else:
-#             D = the set of divisors of 2p+2 that are not divisors of p+1
-#         find the least d in D such that Ud equiv to I(modp) (of course, use modular exponentiation)
-#         if Ud equiv to I(modp2):
-#             print(p, exit program, publish a paper - you found a Wall-Sun-Sun prime!)
-#         return d
-#     else:
-#         factor m as m = p1**a1...pn**an
-#         return lcm(p1**(e1-1)*pi(p1)...)
-

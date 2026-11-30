@@ -1,6 +1,6 @@
+from typing import Callable
 from collections.abc import Sequence
 from functools import cache
-from typing import Callable
 
 import numpy as np
 
@@ -12,7 +12,6 @@ from helpers.errors import (
     ReductionFunctionNotCallableError,
     SizeFunctionNotCallableError,
 )
-from helpers.utils import parity
 
 PARTIALS = dict()
 CALLS_PARTIAL = 0
@@ -26,10 +25,10 @@ start = {
     4: 5,
 }
 
-parts = {0: 1, 1: 1}
-k_max = 20
-penta = {k: k * (3 * k - 1) / 2 for k in range(-20, 20)}
-penta.pop(0)
+PARTITIONS = {0: 1, 1: 1}
+K_MAX = 20
+PENTAGONALS = {k: k * (3 * k - 1) // 2 for k in range(-20, 20)}
+PENTAGONALS.pop(0)
 
 
 @cached
@@ -321,40 +320,41 @@ def count_partitions(target, elements: tuple):
     return count
 
 
-def partitions(n):
+def partitions(n: int) -> int:
     if n < 0:
         return 0
-    elif n >= 0:
-        try:
-            return parts[n]
-        except KeyError:
-            s = np.sqrt(1 + 24 * n)
-            k = int((-1 - s) / 6.0) - 1
-            k_max = int((-1 + s) / 6.0 + 1)
-            total = 0
-            while k <= k_max:
-                if k != 0:
-                    try:
-                        p = penta[k]
-                    except KeyError:
-                        penta[k] = k * (3 * k - 1) / 2
-                        p = penta[k]
-                    total += (-1) * parity(k) * partitions(n - p)
-                k += 1
-            parts[n] = total
-            return total
+
+    try:
+        return PARTITIONS[n]
+    except KeyError:
+        s = np.sqrt(1 + 24 * n)
+        k = int((-1 - s) / 6.0) - 1
+        k_max = int((-1 + s) / 6.0 + 1)
+        total = 0
+        while k <= k_max:
+            if k != 0:
+                try:
+                    p = PENTAGONALS[k]
+                except KeyError:
+                    PENTAGONALS[k] = k * (3 * k - 1) // 2
+                    p = PENTAGONALS[k]
+                parity = 1 if k % 2 == 0 else -1
+                total += (-1) * parity * partitions(n - p)
+            k += 1
+        PARTITIONS[n] = total
+        return total
 
 
-def partition_a_list(lis, partition):
+def partition_a_list(elements: list[object], partition: list[int]) -> list[list[object]]:
     parts = []
     k = 0
-    if sum(partition) > len(lis):
+    if sum(partition) > len(elements):
         return []
-    else:
-        for i in range(len(partition)):
-            parts.append(lis[k : k + partition[i]])
-            k += partition[i]
-        return parts
+
+    for i in range(len(partition)):
+        parts.append(elements[k : k + partition[i]])
+        k += partition[i]
+    return parts
 
 
 def partition2(n, lis):

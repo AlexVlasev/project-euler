@@ -8,13 +8,13 @@ def get_unique_perms(partition):
     return list(unique)
 
 
-def permutations_basic(chars):
+def permutations_basic(chars) -> list[str]:
     if len(chars) == 1:
         return chars
     else:
         result = []
         for ch in chars:
-            temp = chars[:]
+            temp = list(chars[:])
             temp.remove(ch)
             perms = permutations_basic(temp)
             for p in perms:
@@ -22,20 +22,20 @@ def permutations_basic(chars):
         return result
 
 
-def get_permutations(lis, n, option="default", style="default"):
+def get_permutations(elements: list[object], n, option="default", style="default") -> list[tuple[object, ...]] | list[list[object]]:
     if n == 0:
         return [()]
-    else:
-        perms = []
-        for k in range(len(lis)):
-            num = lis[k]
-            lis_copy = lis[:]
-            lis_copy.remove(num)
-            new = get_permutations(lis_copy, n - 1)
-            new = map(lambda x: x + (num,), new)
-            perms.extend(new)
-        if option == "unique":
-            perms = list(set(perms))
-        if style == "list":
-            perms = map(list, perms)
-        return perms
+
+    perms = []
+    for k in range(len(elements)):
+        num = elements[k]
+        lis_copy = list(elements[:])
+        lis_copy.remove(num)
+        new = get_permutations(lis_copy, n - 1)
+        new = tuple(map(lambda x: x + (num,), new))
+        perms.extend(new)
+    if option == "unique":
+        perms = list(set(perms))
+    if style == "list":
+        perms = list(map(list, perms))
+    return perms

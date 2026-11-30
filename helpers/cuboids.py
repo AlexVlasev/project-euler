@@ -1,4 +1,4 @@
-from functions import *
+from helpers.iteration import product
 
 
 def leq(lis_1, lis_2):

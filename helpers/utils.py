@@ -1,11 +1,6 @@
-from helpers.iteration import product
+from collections.abc import Sequence, Mapping, Iterable
+
 from helpers.constants import billion
-
-
-def file_lines(filepath: str) -> list[str]:
-    with open(filepath, 'r') as infile:
-        lines = map(lambda x: x.strip(), infile.readlines())
-        return list(lines)
 
 
 def two_decimals(number: int | float) -> float:
@@ -21,98 +16,25 @@ def pad_left(string: str, length: int, character: str) -> str:
     return f'{padding}{string}'
 
 
-def print_answer(problemNumber: int | str, answer: object) -> None:
-    print(f'\nP{pad_left(str(problemNumber), 3, "0")}. Answer: {answer}')
-
-
-def digits(number: int, base: int) -> list[int]:
-    if number == 0:
-        return [0]
-    digits = []
-    while number:
-        digits.append(int(number % base))
-        number //= base
-    return digits
-
-
-def to_tuple(pf: dict):
-    return tuple(sorted(pf.items()))
-
-
-def delimiter(string='=', times=10):
-    return string * times
-
-
-def identity(x):
-    return x
-
-
-def tup_str(tup):
-    return ", ".join(map(str, tup))
-
-
-def func_dict(funcs):
-    return {f.__name__: f for f in funcs}
-
-
-def prod_line(mat, n, x, y, u, v):
-    # line starting at x, y in direction u, v in numpy matrix
-    line = []
-    for k in range(n):
-        a = x + k * u
-        b = y + k * v
-        if a >= 0 and b >= 0:
-            line.append(mat[x + k * u, y + k * v])
-        else:
-            line.append(0)
-    return product(line)
-
-
-def list_to_dict(lis):
-    dic = {}
-    for item in lis:
-        dic[item[0]] = item[1]
-    return dic
-
-
-def dict_to_list(dic):
-    lis = []
-    for key in dic:
-        lis.append([key, dic[key]])
-    return lis
-
-
-def integer_digits(n, b=10):
-    if b == 10:
-        return list(map(int, str(n)))
-    elif n == 0:
+def integer_digits(number: int, base: int = 10) -> list[int]:
+    if base == 10:
+        return list(map(int, str(number)))
+    elif number == 0:
         return [0]
     else:
         digits = []
-        while n:
-            print(n)
-            digits.append(int(n % b))
-            n //= b
+        while number:
+            print(number)
+            digits.append(int(number % base))
+            number //= base
         return digits[::-1]
 
 
-def from_digits(digits):
+def from_digits(digits: Iterable):
     return int("".join(map(str, digits)))
 
 
-def num_len(n):
-    return len(str(n))
-
-
-def pyramid(txt_file):
-    with open(txt_file) as txt:
-        pyr = []
-        for line in txt.readlines():
-            pyr.append(map(int, line[:-1].split(" ")))
-        return pyr
-
-
-def pyramid_longest_path(pyr):
+def pyramid_longest_path(pyr: list[list[int]]) -> int:
     L = len(pyr)
     for i in range(1, L):
         pyr[i][0] += pyr[i - 1][0]
@@ -122,15 +44,7 @@ def pyramid_longest_path(pyr):
     return max(pyr[L - 1])
 
 
-def sign(x):
-    try:
-        return int(abs(x) / x)
-    except ZeroDivisionError:
-        print("Sign not defined!")
-        return 0
-
-
-def solve_integer_relation(N, *args):
+def count_integer_relations(N: int, *args: int) -> int:
     a = args[0]
     if len(args) == 1:
         if N % a == 0:
@@ -139,28 +53,19 @@ def solve_integer_relation(N, *args):
             return 0
     else:
         tally = 0
-        for x in range(N / a + 1):
-            tally += solve_integer_relation(N - a * x, *args[1:])
+        for x in range(N // a + 1):
+            tally += count_integer_relations(N - a * x, *args[1:])
         return tally
 
 
-def IF(cond, if_true, if_false):
+def IF(cond: bool, if_true, if_false):
     if cond:
         return if_true
     else:
         return if_false
 
 
-def convert_file_to_matrix(file, delimiter=','):
-    # assumes the file ends in a new line
-    mat = []
-    with open(file) as txt:
-        for line in txt.readlines():
-            mat.append(map(int, filter(lambda x: x != '', line[:-1].split(delimiter))))
-    return mat
-
-
-def mask(n, seq, sym="X"):
+def mask(n: int, seq: str, sym: str = "X") -> str:
     digits = integer_digits(n)
     L = len(digits)
     string = seq.rjust(L, "0")
@@ -173,20 +78,13 @@ def mask(n, seq, sym="X"):
     return masked
 
 
-def dict_max(dic):
+def dict_max(dic: dict) -> int | float:
     m = -billion * billion
     for key in dic:
         entry = dic[key]
         if entry > m:
             m = entry
     return m
-
-
-def parity(k):
-    if k % 2 == 0:
-        return 1
-    else:
-        return -1
 
 
 def num_elements(lis, x):

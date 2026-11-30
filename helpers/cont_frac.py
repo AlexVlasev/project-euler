@@ -1,4 +1,7 @@
-def cont_frac_coeffs(p, q):
+from collections.abc import Iterable, Sequence
+
+
+def cont_frac_coeffs(p: int, q: int) -> list[int]:
     a = []
     while q:
         a.append(p // q)
@@ -8,7 +11,7 @@ def cont_frac_coeffs(p, q):
     return a
 
 
-def convergents(a):
+def convergents(a: Iterable[int]) -> tuple[list[int], list[int]]:
     p = [0, 1]
     q = [1, 0]
     for it in a:
@@ -17,7 +20,7 @@ def convergents(a):
     return p, q
 
 
-def continued_fraction(x, length=10):
+def continued_fraction(x: float, length: int = 10) -> list[int]:
     if length == 1:
         return [int(x)]
     else:
@@ -29,17 +32,16 @@ def continued_fraction(x, length=10):
         return fraction
 
 
-def from_cont_fraction(lis):
-    L = len(lis)
+def from_cont_fraction(coeffs: Sequence[int]) -> list[list[int]]:
+    L = len(coeffs)
     if L == 0:
-        return lis
-    elif L >= 1:
-        conv = [[lis[0], 1]]  # convergent
-        if L >= 2:
-            conv.append([lis[0] * lis[1] + 1, lis[1]])
-            if L >= 3:
-                for k in range(2, L):
-                    a, r, s = lis[k], conv[k - 1], conv[k - 2]
-                    n, d = a * r[0] + s[0], a * r[1] + s[1]
-                    conv.append([n, d])
-        return conv
+        return []
+    conv = [[coeffs[0], 1]]  # convergent
+    if L >= 2:
+        conv.append([coeffs[0] * coeffs[1] + 1, coeffs[1]])
+    if L >= 3:
+        for k in range(2, L):
+            a, r, s = coeffs[k], conv[k - 1], conv[k - 2]
+            n, d = a * r[0] + s[0], a * r[1] + s[1]
+            conv.append([n, d])
+    return conv

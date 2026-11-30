@@ -1,14 +1,20 @@
+from collections.abc import Iterable, Sequence, Mapping
+
 from helpers.utils import min_dist
 from helpers.constants import billion
 
+Vertices = Iterable[object]
+Edges = Sequence[Iterable[object]]
+Weight = Mapping[tuple[object, object], int | float]
 
-def shortest_path(source, V, E, W):
+
+def shortest_path(source: object, V: Vertices, E: Edges, W: Weight):
     dist = dict()
     prev = dict()
     queue = []
 
     for v in V:
-        dist[v] = 0 if v == source else 100000
+        dist[v] = 0 if v == source else billion
         prev[v] = None
         queue.append(v)
 
@@ -33,11 +39,11 @@ def neighbors(u, V, E):
     return hood
 
 
-def dijkstra(s, V, E, big_num=billion):
+def dijkstra(s, V, E, big_num: int = billion):
     dist = [big_num for _ in V]
     dist[s] = 0
     visited = []
-    queue = V[:]
+    queue = [v for v in V]
     adjacency = [[u for u in V if (v, u) in E] for v in V]
     while len(queue) != 0:
         u = min_dist(queue, dist, big_num)

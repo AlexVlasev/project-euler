@@ -21,7 +21,7 @@ def is_palindrome(obj: object) -> bool:
     return True
 
 
-def is_pandigital(obj: object, min_digit: int = 0, max_digit: int = 9) -> bool:
+def is_pandigital(obj: object, min_digit: int = 0, max_digit: int = 9, exact: bool = False) -> bool:
     """
     Check to see if a sequence is pandigital, that is
     it includes all digits from min_digit to max_digit.
@@ -42,33 +42,26 @@ def is_pandigital(obj: object, min_digit: int = 0, max_digit: int = 9) -> bool:
     return True
 
 
-def is_square(num):
-    root = int(sqrt(num))
-    r2 = root * root
-    if r2 == num or r2 + 2 * root + 1 == num or r2 - 2 * root + 1 == num:
+def is_pandigital2(number: int, max_digit: int) -> bool:
+    """When each digit needs to be seen exactly once"""
+    digits = sorted(integer_digits(number))
+    return digits == list(range(1, max_digit + 1))
+
+
+def is_square(number: int) -> bool:
+    root = int(sqrt(number))
+    root2 = root * root
+    if root2 == number or root2 + 2 * root + 1 == number or root2 - 2 * root + 1 == number:
         return True
     return False
 
 
-def is_cube(num):
-    r = int(num ** (1 / 3))
-    r2 = r * r
-    r3 = r * r2
-    if r3 == num or r3 + 3 * r2 + 3 * r + 1 == num or r3 - 3 * r2 + 3 * r - 1 == num:
+def is_cube(number: int) -> bool:
+    root = int(number ** (1 / 3))
+    root2 = root * root
+    root3 = root * root2
+    base = root3 + 3 * root
+    other = 3 * root2 + 1
+    if root3 == number or base + other == number or base - other == number:
         return True
     return False
-
-
-def check_palindrome(n):
-    if n == int(str(n)[::-1]):
-        return True
-    else:
-        return False
-
-
-def is_pandigital2(num, n):
-    digits = sorted(integer_digits(num))
-    if digits == range(1, n + 1):
-        return True
-    else:
-        return False
