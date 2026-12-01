@@ -3,11 +3,15 @@ from math import gcd, prod
 import pytest
 from hypothesis import assume, given, strategies as st
 
+from helpers.errors import InvalidArgumentError
 from helpers.modular import (
     chinese_rem_coprime,
     divides,
     gcd_extended,
     gen_pell_solutions,
+    mod_inverse,
+    mult_order,
+    mult_order_1,
     primitive_root,
 )
 from helpers.primes import sieve_direct
@@ -80,3 +84,55 @@ def test_gen_pell_solutions_cutoff():
     solutions = gen_pell_solutions(3, 2, 2, 100, cutoff=10_000)
     assert max(max(s) for s in solutions) <= 10_000
     assert len(solutions) == 5
+
+
+@given(st.integers(min_value=2, max_value=2000), st.integers(min_value=1, max_value=2000))
+def test_mult_order_matches_reference(m, x):
+    assume(gcd(x, m) == 1)
+    assert mult_order(x, m) == multiplicative_order(x, m)
+
+
+def test_mult_order_examples():
+    assert mult_order(37, 1000) == 100
+    assert mult_order(2, 10**20 - 1) == 3748806900
+    assert mult_order(17, 10**20 - 1) == 1499522760
+    assert mult_order(10, 9 * 41) == 5
+    assert mult_order(5, 1) == 1
+
+
+@pytest.mark.parametrize('num, mod', [(6, 9), (0, 5), (2, 0)])
+def test_mult_order_not_coprime(num, mod):
+    with pytest.raises(InvalidArgumentError):
+        mult_order(num, mod)
+
+
+@given(st.sampled_from(PRIMES[:200]), st.integers(min_value=1, max_value=4), st.integers(1, 10**6))
+def test_mult_order_1_prime_power(p, e, x):
+    assume(x % p != 0 and p**e <= 10**5)
+    assert mult_order_1(x, (p, e)) == multiplicative_order(x, p**e)
+
+
+def test_mult_order_1_not_coprime():
+    assert mult_order_1(6, (3, 2)) == -1
+
+
+@given(
+    st.integers(min_value=-(10**12), max_value=10**12), st.integers(min_value=1, max_value=10**12)
+)
+def test_mod_inverse_matches_pow(n, m):
+    if gcd(n, m) == 1:
+        inv = mod_inverse(n, m)
+        assert inv is not None and 0 <= inv < m
+        assert n * inv % m == 1 % m
+    else:
+        assert mod_inverse(n, m) is None
+
+
+def test_mod_inverse_examples():
+    assert mod_inverse(3, 7) == 5
+    assert mod_inverse(10, 17) == 12
+    assert mod_inverse(-1, 3) == 2
+    assert mod_inverse(1, 1) == 0
+    assert mod_inverse(6, 9) is None
+    assert mod_inverse(-2, 2) is None
+    assert mod_inverse(0, 5) is None

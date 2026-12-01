@@ -12,13 +12,13 @@ u, v = Vector(-634061, 7256527, 51034179551824), Vector(5451345, 10947697, 27019
 
 def get_func(u, v):
     def func(p, q):
-        return (u + p * v * (1 / q)).mag()
+        return (u + p * v * (1 / q)).mag_manhattan()
 
     return func
 
 
 def get_f(u, v):
-    return lambda p: (p[0] * u + p[1] * v).mag()
+    return lambda p: (p[0] * u + p[1] * v).mag_manhattan()
 
 
 def get_nonzero(points):
@@ -87,11 +87,11 @@ def find_slope(u, v):
 
 def optimize(u, v, p, q, limit, limit_2):
     best_pair = (0, 0)
-    best = min(u.mag(), v.mag())
+    best = min(u.mag_manhattan(), v.mag_manhattan())
     decrease = 1
 
     def func(a, b):
-        return (a * u + b * v).mag()
+        return (a * u + b * v).mag_manhattan()
 
     for a in range(1, limit):
         est = int(p * a / q)
@@ -110,7 +110,7 @@ def optimize(u, v, p, q, limit, limit_2):
 
 def optimize_cont_fast(u, v):
     def func(p):
-        return (p[1] * u - p[0] * v).mag()
+        return (p[1] * u - p[0] * v).mag_manhattan()
 
     best = BIG
     best_pair = (0, 0)
@@ -140,7 +140,7 @@ def optimize_cont(u, v):
     x, d = find_minimum(u, v)
     array = cont_frac_coeffs(-int(x * d), d)
     ps, qs = convergents(array)
-    mini = min(zip(ps, qs), key=lambda p: (p[1] * u - p[0] * v).mag())
+    mini = min(zip(ps, qs), key=lambda p: (p[1] * u - p[0] * v).mag_manhattan())
     mini = (mini[1], -mini[0])
     return get_f(u, v)(mini), mini
 
@@ -183,7 +183,7 @@ def guess(func, init_x, delta, u, v):
 
 def find_minimum(u, v):
     def func(k):
-        return (u + k * v).mag()
+        return (u + k * v).mag_manhattan()
 
     guesses = [guess(func, x_init, 3, u, v) for x_init in [101, 231]]
     # guesses = [guess(func, x_init, 3, u, v) for x_init in [-99, 101, 231]]

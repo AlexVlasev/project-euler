@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from math import gcd
 from helpers.decorators import timed
-from helpers.multiplicative_order import mult_order, mod_inverse
+from helpers.modular import mult_order, mod_inverse
 
 
 class NotInvertibleError(Exception):

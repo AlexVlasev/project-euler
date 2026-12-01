@@ -8,7 +8,7 @@ from sortedcontainers.sortedlist import SortedList
 
 from helpers.factorization import FactorDict, factorize
 from helpers.iteration import product
-from helpers.multiplicative_order import gcd
+from math import gcd
 
 
 class Factorization:

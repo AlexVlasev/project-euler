@@ -1,6 +1,9 @@
+from math import gcd, lcm
+from functools import reduce
+
+from helpers.errors import InvalidArgumentError
 from helpers.factorization import factorize
 from helpers.iteration import product
-from helpers.multiplicative_order import mod_inverse
 
 
 def divides(a: int, b: int) -> bool:
@@ -41,6 +44,37 @@ def gen_pell_solutions(x1: int, y1: int, n: int, N: int, cutoff: int = 0):
         solns.append([x, y])
         k += 1
     return solns
+
+
+def mod_inverse(number: int, mod: int) -> int | None:
+    """Outputs the modular inverse of a number, or None if it is not invertible"""
+    try:
+        return pow(number, -1, mod)
+    except ValueError:
+        return None
+
+
+def mult_order_1(number: int, pair: tuple[int, int]) -> int:
+    """Multiplicative order of number modulo prime**exponent, or -1 if they are not coprime"""
+    prime, exponent = pair
+    mod = prime**exponent
+    phi = (prime - 1) * (prime ** (exponent - 1))  #  = Phi(p**e) where p prime
+    powers = [1]
+    for factor, power_of_factor in factorize(phi).items():
+        powers = [power * factor**index for index in range(1 + power_of_factor) for power in powers]
+    powers.sort()
+
+    for power in powers:
+        if pow(number, power, mod) == 1:
+            return power
+    return -1
+
+
+def mult_order(num: int, mod: int) -> int:
+    if gcd(num, mod) != 1:
+        raise InvalidArgumentError(f'{num} and {mod} must be coprime')
+    mofs = (mult_order_1(num, r) for r in factorize(mod).items())
+    return reduce(lcm, mofs, 1)
 
 
 # Fibonacci period modulo m pseudocode
