@@ -97,7 +97,8 @@ def _tree_rss(proc: psutil.Process) -> int:
 def _kill_group(popen: subprocess.Popen) -> None:
     try:
         os.killpg(popen.pid, signal.SIGKILL)
-    except ProcessLookupError:
+    except (ProcessLookupError, PermissionError):
+        # Already gone; macOS raises PermissionError while the exited process isn't reaped yet
         pass
 
 
