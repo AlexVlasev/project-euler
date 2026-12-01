@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import shutil
@@ -30,6 +31,7 @@ class RunResult:
     run: int
     status: str  # ok | error | crash | timeout | memory | no-solution
     answer: str = ''
+    answer_hash: str = ''  # of the full answer, so changes past the CSV truncation still show
     time: float = 0.0  # solve time reported by Solution, or wall time for abnormal exits
     wall: float = 0.0  # wall time of the whole file
     peak_mb: int = 0
@@ -185,4 +187,6 @@ def run_file(problem: int, path: Path, limits: Limits, root: Path = ROOT) -> lis
     for result in results:
         result.wall = round(wall, 3)
         result.peak_mb = peak_mb
+        if result.answer:
+            result.answer_hash = hashlib.sha1(result.answer.encode()).hexdigest()[:12]
     return results
