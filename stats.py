@@ -1,12 +1,8 @@
 import os
 import sys
 
+from eulerlib.utils import pad_left
 from table import Table
-
-
-def pad_left(string, length, character):
-    padding = character * (length - len(str(string)))
-    return f'{padding}{string}'
 
 
 def solved_problem(filepath: str) -> int:

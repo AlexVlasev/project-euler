@@ -2,15 +2,24 @@ import sys
 import os
 from csv import DictReader
 
+from eulerlib.utils import pad_left
 
-def pad_left(string, length, character):
-    padding = character * (length - len(str(string)))
-    return f'{padding}{string}'
+TEMPLATE = '''from eulerlib.solution import Solution
+
+
+def solve():
+    pass
+
+
+solution = Solution(solve)
+solution.run()
+'''
+
 
 def get_problem_data():
     fields = ['id', 'difficulty', 'title', 'date', 'timestamp']
     problems = dict()
-    with open('private/all_problems.csv', 'r') as infile:
+    with open('private/account_info/all_problems.csv', 'r') as infile:
         reader = DictReader(infile, fields, delimiter=';')
         for datum in reader:
             if datum['id'] == 'id':
@@ -63,6 +72,6 @@ for number in numbers:
         print(f'No data found for problem {number}')
 
     title = problem_data.get('title', '')
-    lines = get_header(number, title, solved=True)
+    lines = get_header(number, title)
     with open(path, 'w+') as outfile:
-        outfile.writelines(lines)
+        outfile.write(lines + TEMPLATE)

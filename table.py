@@ -1,8 +1,6 @@
 from typing import Callable
 
-def pad(string, character, length):
-    padding = str(character) * (length - len(str(string)))
-    return f'{padding}{string}'
+from eulerlib.utils import pad_left
 
 
 class Table:
@@ -16,7 +14,7 @@ class Table:
                 self.widths[k] = max(self.widths[k], len(str(col)))
 
     def get_row(self, datum, add_divider=False):
-        fields = [pad(col, ' ', self.widths[k]) for k, col in enumerate(datum)]
+        fields = [pad_left(col, self.widths[k], ' ') for k, col in enumerate(datum)]
         row = ' | '.join(fields)
         row = f'| {row} |'
         if add_divider:

@@ -6,7 +6,7 @@ def print_time(seconds: float | int, message: str) -> None:
     print(f'{two_decimals(seconds)} sec: {message}')
 
 
-def pad_left(string: str, length: int, character: str) -> str:
+def pad_left(string: str | int, length: int, character: str) -> str:
     padding = character * (length - len(str(string)))
     return f'{padding}{string}'
 
