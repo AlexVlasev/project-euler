@@ -1,11 +1,23 @@
 from collections.abc import Iterable, Sequence, Mapping
 
-from helpers.utils import min_dist
 from helpers.constants import billion
 
 Vertices = Iterable[object]
 Edges = Sequence[Iterable[object]]
 Weight = Mapping[tuple[object, object], int | float]
+
+
+def min_dist(queue, dist, big_num):
+    best = big_num
+    ind = 0
+    for k in range(len(queue)):
+        v = queue[k]
+        if dist[v] <= best:
+            best = dist[v]
+            ind = v
+        # print("index is {}".format(ind))
+    # print("best is {} for {}, index {}".format(best, dist, ind))
+    return ind
 
 
 def shortest_path(source: object, V: Vertices, E: Edges, W: Weight):

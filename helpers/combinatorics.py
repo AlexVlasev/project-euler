@@ -1,33 +1,31 @@
-from math import comb
+from collections.abc import Iterable
 from decimal import Decimal
 from functools import cache
-from collections.abc import Iterable
+from math import comb
 
+from helpers.digits import integer_digits
 from helpers.iteration import pad_list, product
-from math import factorial
 from helpers.modular import chinese_rem_coprime
-from helpers.utils import integer_digits
+
+
+def binomial(n: int, k: int) -> int:
+    """
+    The binomial coefficient C(n, k), which is 0 when k is outside 0..n.
+    """
+    if k < 0 or k > n:
+        return 0
+    return comb(n, k)
+
+
+@cache
+def binomial_cached(n: int, k: int) -> int:
+    return binomial(n, k)
 
 
 def binomial_dec(n: int, k: int) -> Decimal:
     prod = Decimal(1)
     for i in range(1, k + 1):
         prod *= Decimal(n + 1 - i) / i
-    return prod
-
-
-def binomial_term_dec(n: int, k: int, j: int) -> Decimal:
-    prod = Decimal(1)
-    used_ks = 0
-    for i in range(1, k - j + 1):
-        if used_ks < k:
-            prod *= Decimal(n + 1 - i) / n
-            used_ks += 1
-        else:
-            prod *= Decimal(n + 1 - i) / i
-    if used_ks < k:
-        for i in range(used_ks + 1, k + 1):
-            prod *= Decimal(i) / n
     return prod
 
 
@@ -44,7 +42,7 @@ def inv_mod_fact(k: int, mod: int) -> int:
     return pow(mod_fact(k, mod), -1, mod)
 
 
-def binomial_mod(n: int, ks: Iterable[int], mod: int) -> int:
+def multinomial_mod(n: int, ks: Iterable[int], mod: int) -> int:
     prod = mod_fact(n, mod)
     for k in ks:
         # prod //= factorial(k)
@@ -53,45 +51,25 @@ def binomial_mod(n: int, ks: Iterable[int], mod: int) -> int:
     return prod
 
 
-@cache
-def binom_cached(n: int, k: int) -> int:
-    if n < 0 and n == k:
-        return 1
-    if n == 0 and k != 0:
-        return 0
-    if n > 0 and k < 0:
-        return 0
-    try:
-        return comb(n, k)
-    except ValueError:
-        print('--', n, k)
-        raise ValueError
-
-
-def binomial(n: int, k: int) -> int:
-    if n == 0 and k >= 0:
-        return 0
-    if n < k:
-        return 0
-    else:
-        if k > n - k:
-            return binomial(n, n - k)
-        else:
-            result = 1
-            for i in range(k):
-                result *= n - i
-            return result // factorial(k)
-
-
-# @cached
 def binomial_mod_from_digits(n: int, k: int, base: int) -> int:
+    """
+    C(n, k) mod a prime base, via the base-p digits of n and k (Lucas's theorem).
+    """
+    if k < 0 or k > n:
+        return 0
     dig_n = integer_digits(n, base)
     L = len(dig_n)
     dig_k = pad_list(integer_digits(k, base), L)
     for i in range(L):
-        if dig_k[i] >= dig_n[i]:
+        if dig_k[i] > dig_n[i]:
             return 0
     return product((binomial(dig_n[i], dig_k[i]) for i in range(L))) % base
+
+
+# ============================================================================
+# UNUSED: not imported by any solution; kept for reference.
+# Move a function above this line when a solution starts using it.
+# ============================================================================
 
 
 def bin_mod_pqr(n: int, k: int, p: int, q: int, r: int) -> int:

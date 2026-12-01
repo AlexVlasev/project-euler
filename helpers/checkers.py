@@ -1,7 +1,7 @@
 from math import sqrt
 
 from helpers.errors import InvalidArgumentError
-from helpers.utils import integer_digits
+from helpers.digits import integer_digits
 
 
 def is_palindrome(obj: object) -> bool:

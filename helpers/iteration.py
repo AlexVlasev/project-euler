@@ -1,4 +1,3 @@
-from functools import reduce
 from itertools import chain, combinations
 from typing import Callable
 from collections.abc import Iterable, Iterator, Sequence
@@ -29,6 +28,53 @@ def subsets[T](iterable: Iterable[T]) -> list[list[T]]:
     return result
 
 
+def windows(string: str, length: int) -> list[str]:
+    L = len(string)
+    result = ["" for _ in range(L - length + 1)]
+    for k in range(L - length + 1):
+        result[k] = string[k : k + length]
+    return result
+
+
+def sign(x):
+    if x == 0:
+        return 0
+    return x // abs(x)
+
+
+def bisection(
+    func: Callable,
+    left_guess: float,
+    right_guess: float,
+    max_iterations: int = 10,
+    tolerance: float = 0.1,
+) -> float | None:
+    k = 1
+    a = float(left_guess)
+    b = float(right_guess)
+    while k <= max_iterations:
+        c = (a + b) / 2
+        if func(c) == 0.0 or (b - a) / 2 < tolerance:
+            return c
+        k += 1
+        if sign(func(c)) == sign(func(a)):
+            a = c
+        else:
+            b = c
+
+
+def pad_list(lis: list[int], length: int) -> list:
+    new = [0 for _ in range(length - len(lis))]
+    new.extend(lis)
+    return new
+
+
+# ============================================================================
+# UNUSED: not imported by any solution; kept for reference.
+# Move a function above this line when a solution starts using it.
+# ============================================================================
+
+
 def powerset[T](iterable: Iterable[T]) -> Iterator[tuple[T, ...]]:
     """
     Obtain the subsets of an iterable as an iterator to save memory
@@ -42,6 +88,7 @@ def sum_aitken(next_term_function: Callable) -> float | None:
     Implementation from Wikipedia.
     """
     x0 = 0
+    x = None
     tolerance = pow(10, -12)  # desired precision
     epsilon = pow(10, -16)  # min division number
 
@@ -66,67 +113,9 @@ def sum_aitken(next_term_function: Callable) -> float | None:
     print("The last computed extrapolate was ", x)
 
 
-def windows(string: str, length: int) -> list[str]:
-    L = len(string)
-    result = ["" for _ in range(L - length + 1)]
-    for k in range(L - length + 1):
-        result[k] = string[k : k + length]
-    return result
-
-
 def complement(list1: Iterable[object], list2: Iterable[object]) -> list[object]:
     # Assumes unique elements
     return [x for x in list2 if x not in list1]
-
-
-def sign(x):
-    try:
-        return int(abs(x) / x)
-    except ZeroDivisionError:
-        print("Sign not defined!")
-        return 0
-
-
-def newton_bisection(
-    func: Callable,
-    left_guess: float,
-    right_guess: float,
-    max_iterations: int = 10,
-    tolerance: float = 0.1,
-) -> float | None:
-    k = 1
-    a = float(left_guess)
-    b = float(right_guess)
-    while k <= max_iterations:
-        c = (a + b) / 2
-        if func(c) == 0.0 or (b - a) / 2 < tolerance:
-            return c
-        k += 1
-        if sign(func(c)) == sign(func(a)):
-            a = c
-        else:
-            b = c
-
-
-def cart_prod(lis_a: list, lis_b: list) -> list:
-    if type(lis_a[0]) == list:
-        cart = []
-        for a in lis_a:
-            for b in lis_b:
-                c = a[:]
-                c.append(b)
-                cart.append(c)
-        return cart
-
-    cart = []
-    for a in lis_a:
-        for b in lis_b:
-            cart.append([a, b])
-    return cart
-
-
-def cartesian_product(*lists: list) -> list:
-    return reduce(cart_prod, lists)
 
 
 def differences(lis: Sequence[float]) -> Sequence[float]:
@@ -137,9 +126,3 @@ def differences(lis: Sequence[float]) -> Sequence[float]:
         return diffs
     else:
         return lis
-
-
-def pad_list(lis: list[int], length: int) -> list:
-    new = [0 for _ in range(length - len(lis))]
-    new.extend(lis)
-    return new

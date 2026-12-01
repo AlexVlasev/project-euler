@@ -14,8 +14,158 @@ from helpers.errors import (
 )
 
 PARTIALS = dict()
-CALLS_PARTIAL = 0
-CALLS_TUPLES = 0
+
+
+PARTITIONS = {0: 1, 1: 1}
+PENTAGONALS = {k: k * (3 * k - 1) // 2 for k in range(-20, 20)}
+PENTAGONALS.pop(0)
+
+
+class PartitionsFromList:
+    """
+    Get the number of partitions of a number given a list of numbers.
+    This uses a recursive algorithm without pentagonal numbers.
+    """
+
+    def __init__(self, array: Sequence[int]):
+        self.array_set = set(array)
+        if len(self.array_set) == 0:
+            raise Exception("Array supplied to Partitions class must have length > 0")
+
+        self.array = sorted(self.array_set)
+        if 0 in self.array_set:
+            raise Exception("Zero must not be part of the array")
+
+        self.minimum = min(self.array_set)
+        self.maximum = max(self.array_set)
+
+    @cached
+    def partition(self, element: int, maximum: int | None = None) -> int:
+        # print(element, maximum)
+        if maximum is None:
+            max_element = self.maximum
+        else:
+            max_element = maximum
+        if element == 0:
+            return 1
+        if element < self.minimum:
+            return 0
+        if element == self.minimum:
+            return 1
+
+        count = 0
+        for a in self.array:
+            # print(f'{element} -- {a}')
+            if a > element or a > max_element:
+                break
+            count += self.partition(element - a, a)
+        # print(element, maximum, count)
+        return count
+
+
+def get_partitions(number, limit):
+    if number == 0:
+        return [[]]
+    if number == 1:
+        return [[1]]
+
+    partitions = []
+    for k in range(1, min(limit, number) + 1):
+        for part in get_partitions(number - k, k):
+            partitions.append([k, *part])
+    return partitions
+
+
+def partitions_partial_cached(target, elements: list):
+    # def partitions(target, elements: list):
+
+    if len(elements) == 0:
+        if target == 0:
+            return 1
+        return 0
+
+    if len(elements) == 1:
+        if target == elements[0]:
+            return 1
+        return 0
+
+    if PARTIALS[elements[0]] < target:
+        return 0
+
+    count = 0
+    for i in range(len(elements)):
+        count += partitions_partial_cached(target - elements[i], elements[i + 1 :])
+    return count
+
+
+@cache
+def count_partitions(target, elements: tuple):
+    # def partitions(target, elements: list):
+
+    if target < 0:
+        return 0
+    if target == 0:
+        return 1
+    if sum(elements) < target:
+        return 0
+    if elements and target == elements[0]:
+        if len(elements) > 1 and elements[0] == elements[1]:
+            return 1 + count_partitions(target, elements[2:])
+        return 1 + count_partitions(target, elements[1:])
+
+    # parts = set()
+    count = 0
+    e = elements[0]
+    els = tuple(elements[1:])
+    els_ = els[1:] if els and els[0] == e else els
+    count += count_partitions(target, els_)
+    count += count_partitions(target - e, els)
+
+    return count
+
+
+def partitions(n: int) -> int:
+    if n < 0:
+        return 0
+
+    try:
+        return PARTITIONS[n]
+    except KeyError:
+        s = np.sqrt(1 + 24 * n)
+        k = int((-1 - s) / 6.0) - 1
+        k_max = int((-1 + s) / 6.0 + 1)
+        total = 0
+        while k <= k_max:
+            if k != 0:
+                try:
+                    p = PENTAGONALS[k]
+                except KeyError:
+                    PENTAGONALS[k] = k * (3 * k - 1) // 2
+                    p = PENTAGONALS[k]
+                parity = 1 if k % 2 == 0 else -1
+                total += (-1) * parity * partitions(n - p)
+            k += 1
+        PARTITIONS[n] = total
+        return total
+
+
+def partition_a_list(elements: list[object], partition: list[int]) -> list[list[object]]:
+    parts = []
+    k = 0
+    if sum(partition) > len(elements):
+        return []
+
+    for i in range(len(partition)):
+        parts.append(elements[k : k + partition[i]])
+        k += partition[i]
+    return parts
+
+
+# ============================================================================
+# UNUSED: not imported by any solution; kept for reference.
+# Move a function above this line when a solution starts using it.
+# ============================================================================
+
 
 start = {
     0: 1,
@@ -24,11 +174,6 @@ start = {
     3: 3,
     4: 5,
 }
-
-PARTITIONS = {0: 1, 1: 1}
-K_MAX = 20
-PENTAGONALS = {k: k * (3 * k - 1) // 2 for k in range(-20, 20)}
-PENTAGONALS.pop(0)
 
 
 @cached
@@ -64,48 +209,6 @@ def num_partitions(number: int) -> int:
         count += sign * num_partitions(number - g2)
 
     return count
-
-
-class PartitionsFromList:
-    """
-    Get the number of partitions of a number given a list of numbers.
-    This uses a recursive algorithm without pentagonal numbers.
-    """
-
-    def __init__(self, array: Sequence[int]):
-        self.array_set = set(array)
-        if len(self.array_set) == 0:
-            raise Exception("Array supplied to Partitions class must have length > 0")
-
-        self.array = sorted(self.array_set)
-        if 0 in self.array_set:
-            raise Exception("Zero must not be part of the array")
-
-        self.minimum = array[0]
-        self.maximum = array[-1]
-
-    @cached
-    def partition(self, element: int, maximum: int | None = None) -> int:
-        # print(element, maximum)
-        if maximum is None:
-            max_element = self.maximum
-        else:
-            max_element = maximum
-        if element == 0:
-            return 1
-        if element < self.minimum:
-            return 0
-        if element == self.minimum:
-            return 1
-
-        count = 0
-        for a in self.array:
-            # print(f'{element} -- {a}')
-            if a > element or a > max_element:
-                break
-            count += self.partition(element - a, a)
-        # print(element, maximum, count)
-        return count
 
 
 class Partitions:
@@ -222,48 +325,9 @@ class Partitions:
         return item, obj - item
 
 
-def get_partitions(number, limit):
-    if number == 0:
-        return [[]]
-    if number == 1:
-        return [[1]]
-
-    partitions = []
-    for k in range(1, min(limit, number) + 1):
-        for part in get_partitions(number - k, k):
-            partitions.append([k, *part])
-    return partitions
-
-
-def partitions_partial_cached(target, elements: list):
-    # def partitions(target, elements: list):
-    global CALLS_PARTIAL
-    CALLS_PARTIAL += 1
-
-    if len(elements) == 0:
-        if target == 0:
-            return 1
-        return 0
-
-    if len(elements) == 1:
-        if target == elements[0]:
-            return 1
-        return 0
-
-    if PARTIALS[elements[0]] < target:
-        return 0
-
-    count = 0
-    for i in range(len(elements)):
-        count += partitions_partial_cached(target - elements[i], elements[i + 1 :])
-    return count
-
-
 @cache
 def get_partition_tuples_cached(target, elements: tuple):
     # def partitions(target, elements: list):
-    global CALLS_TUPLES
-    CALLS_TUPLES += 1
 
     if target < 0:
         return set()
@@ -289,71 +353,6 @@ def get_partition_tuples_cached(target, elements: tuple):
         parts.append((e, *p))
         count += 1
 
-    return parts
-
-
-@cache
-def count_partitions(target, elements: tuple):
-    # def partitions(target, elements: list):
-    global CALLS_TUPLES
-    CALLS_TUPLES += 1
-
-    if target < 0:
-        return 0
-    if target == 0:
-        return 1
-    if sum(elements) < target:
-        return 0
-    if elements and target == elements[0]:
-        if len(elements) > 1 and elements[0] == elements[1]:
-            return 1 + count_partitions(target, elements[2:])
-        return 1 + count_partitions(target, elements[1:])
-
-    # parts = set()
-    count = 0
-    e = elements[0]
-    els = tuple(elements[1:])
-    els_ = els[1:] if els[0] == e else els
-    count += count_partitions(target, els_)
-    count += count_partitions(target - e, els)
-
-    return count
-
-
-def partitions(n: int) -> int:
-    if n < 0:
-        return 0
-
-    try:
-        return PARTITIONS[n]
-    except KeyError:
-        s = np.sqrt(1 + 24 * n)
-        k = int((-1 - s) / 6.0) - 1
-        k_max = int((-1 + s) / 6.0 + 1)
-        total = 0
-        while k <= k_max:
-            if k != 0:
-                try:
-                    p = PENTAGONALS[k]
-                except KeyError:
-                    PENTAGONALS[k] = k * (3 * k - 1) // 2
-                    p = PENTAGONALS[k]
-                parity = 1 if k % 2 == 0 else -1
-                total += (-1) * parity * partitions(n - p)
-            k += 1
-        PARTITIONS[n] = total
-        return total
-
-
-def partition_a_list(elements: list[object], partition: list[int]) -> list[list[object]]:
-    parts = []
-    k = 0
-    if sum(partition) > len(elements):
-        return []
-
-    for i in range(len(partition)):
-        parts.append(elements[k : k + partition[i]])
-        k += partition[i]
     return parts
 
 
