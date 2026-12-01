@@ -9,7 +9,7 @@ def sign(x):
     if x == 0:
         return 0
     else:
-        return x / abs(x)
+        return x // abs(x)
 
 
 class Rational:
@@ -26,7 +26,7 @@ class Rational:
 
     def clean(self):
         divisor = gcd(self.num, self.den)
-        self.num, self.den = self.num / divisor, self.den / divisor
+        self.num, self.den = self.num // divisor, self.den // divisor
 
     def __repr__(self):
         # return "Rational({}, {})".format(self.num, self.den)
@@ -67,7 +67,7 @@ class Rational:
         rat.clean()
         return rat
 
-    def __div__(self, x):
+    def __truediv__(self, x):
         return self * x.inverse()
 
     """ Comparisons """
@@ -91,7 +91,7 @@ class Rational:
             return False
 
     def __gt__(self, other):
-        if self < other:
+        if self <= other:
             return False
         else:
             return True
@@ -103,7 +103,7 @@ class Rational:
             return False
 
     def __ge__(self, other):
-        if self <= other:
+        if self < other:
             return False
         else:
             return True
@@ -112,7 +112,7 @@ class Rational:
         return self + other
 
     def __int__(self):
-        return self.num / self.den
+        return self.num // self.den
 
     def __float__(self):
         return float(self.num) / float(self.den)

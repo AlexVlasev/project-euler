@@ -78,17 +78,17 @@ def _mod(number: int, mod: int | None = None):
         return number
 
 
-def sod_log_function(p: int, power: int) -> float:
+def sod_log_function(p: int, power: int, modNumber: int | None = None) -> float:
     return power * log(p) - log(p - 1)
 
 
-def sod_function(p: int, power: int) -> int:
+def sod_function(p: int, power: int, modNumber: int | None = None) -> int:
     prime_power = pow(p, power)
     denominator = p - 1
     return (prime_power - 1) // denominator
 
 
-def sod_function_mod(p: int, power: int, modNumber: int) -> int:
+def sod_function_mod(p: int, power: int, modNumber: int | None = None) -> int:
     prime_power = pow(p, power + 1, modNumber)
     denominator = pow(p - 1, -1, modNumber)
     return (prime_power - 1) // denominator
@@ -262,14 +262,14 @@ class Factorization:
 
         def modded(args, mod):
             func = SOD_FUNCTIONS['normal']
-            result = func(*args, mod)
+            result = func(*args, modNumber=mod)
             return result
 
         return modded
 
     def sum_divisors(self, mod: int | None = None, logged: bool = False) -> int:
         element = self.__choose_sod_function(mod=mod, logged=logged)
-        generator = (element(p, power) for p, power in self.factors.items())
+        generator = (element(p, power, modNumber=mod) for p, power in self.factors.items())
         if logged:
             return sum(generator)
 
@@ -330,14 +330,14 @@ class FactorizationWithList:
 
         def modded(args, modNumber):
             func = SOD_FUNCTIONS['normal']
-            result = func(*args, modNumber)
+            result = func(*args, modNumber=modNumber)
             return result
 
         return modded
 
     def sum_divisors(self, mod: int | None = None) -> int:
         element = self.__choose_sod_function(mod)
-        generator = (element(prime, power) for prime, power in zip(self.prime_numbers, self.powers))
+        generator = (element(prime, power, modNumber=mod) for prime, power in zip(self.prime_numbers, self.powers))
         result = product(generator, mod)
         return _mod(result, mod)
 

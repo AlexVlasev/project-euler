@@ -13,9 +13,8 @@ def pyramid(filepath: str) -> list[list[int]]:
 def convert_file_to_matrix(filepath: str, delimiter: str = ',') -> list[list[int]]:
     # assumes the file ends in a new line
     mat = []
-    lines = file_lines(filepath)
     for line in file_lines(filepath):
         items = line.rstrip().split(delimiter)
-        items = filter(lambda x: x != '', lines)
+        items = filter(lambda x: x != '', items)
         mat.append(list(map(int, items)))
     return mat

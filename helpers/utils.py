@@ -121,7 +121,7 @@ def gen_palindromes_d(digits):
     if digits == 1:
         return range(1, 10)
     else:
-        k = digits / 2
+        k = digits // 2
         low = 10 ** (k - 1)
         high = 10 * low
         if digits % 2 == 0:
