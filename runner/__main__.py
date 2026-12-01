@@ -9,9 +9,12 @@ python -m runner diff 0.1.0 0.2.0      # compare two snapshots
 """
 
 import argparse
+import shutil
 import signal
 import sys
 import tempfile
+import threading
+import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
@@ -22,10 +25,12 @@ from runner.execute import (
     ROOT,
     Limits,
     RunResult,
+    Progress,
     find_solutions,
     freeze,
     kill_active,
     run_file,
+    running,
 )
 from runner.snapshot import RUNS, diff, project_version, snapshot_path, write_csv
 from tools.table import Table
@@ -54,6 +59,76 @@ def clip(value: object) -> str:
     return text if len(text) <= DISPLAY_WIDTH else text[: DISPLAY_WIDTH - 3] + '...'
 
 
+def table_value(result: RunResult, column: str) -> str:
+    # Verified answers show a Y, so they stand out; everything else is clipped to fit
+    if column == 'verified':
+        return 'Y' if result.verified else ''
+    return clip(getattr(result, column))
+
+
+def format_memory(rss: int) -> str:
+    return f'{rss / GB:.1f} GB' if rss >= GB else f'{rss // 2**20} MB'
+
+
+def progress_text(done: int, total: int, files: list[Progress], now: float, width: int) -> str:
+    # e.g. "[12/348] 58 63s 4.1 GB | 70 12s 350 MB", oldest first, cut to the terminal width
+    parts = [
+        f'{p.problem} {now - p.start:.0f}s {format_memory(p.rss)}'
+        for p in sorted(files, key=lambda p: p.start)
+    ]
+    line = f'[{done}/{total}] ' + ' | '.join(parts)
+    return line if len(line) <= width else line[: width - 3] + '...'
+
+
+class ProgressLine:
+    """Keeps one line at the bottom of the terminal showing the files running right now."""
+
+    INTERVAL = 0.5
+
+    def __init__(self, total: int) -> None:
+        self.total = total
+        self.done = 0
+        self.enabled = sys.stdout.isatty()
+        self._lock = threading.Lock()
+        self._stop = threading.Event()
+        self._thread = threading.Thread(target=self._loop, daemon=True)
+        if self.enabled:
+            self._thread.start()
+
+    def _clear(self) -> None:
+        sys.stdout.write('\r\033[K')
+
+    def _draw(self) -> None:
+        width = shutil.get_terminal_size().columns - 1
+        text = progress_text(self.done, self.total, list(running.values()), time.monotonic(), width)
+        self._clear()
+        sys.stdout.write(text)
+        sys.stdout.flush()
+
+    def _loop(self) -> None:
+        while not self._stop.wait(self.INTERVAL):
+            with self._lock:
+                self._draw()
+
+    def print(self, message: str) -> None:
+        # Print a finished file above the progress line, then redraw it
+        with self._lock:
+            if self.enabled:
+                self._clear()
+            print(message, flush=True)
+            if self.enabled:
+                self._draw()
+
+    def close(self) -> None:
+        if not self.enabled:
+            return
+        self._stop.set()
+        self._thread.join()
+        with self._lock:
+            self._clear()
+            sys.stdout.flush()
+
+
 def run_all(
     problems: list[int],
     paths: dict[int, Path],
@@ -63,19 +138,22 @@ def run_all(
 ) -> list[RunResult]:
     results: list[RunResult] = []
     pool = ThreadPoolExecutor(max_workers=jobs)
+    progress = ProgressLine(len(problems))
     try:
         futures = {pool.submit(run_file, k, paths[k], limits, root): k for k in problems}
         for done, future in enumerate(as_completed(futures), 1):
             file_results = future.result()
             results.extend(file_results)
             statuses = ', '.join(r.status for r in file_results)
-            print(f'[{done}/{len(problems)}] {futures[future]:>4}: {statuses}', flush=True)
+            progress.done = done
+            progress.print(f'[{done}/{len(problems)}] {futures[future]:>4}: {statuses}')
     except BaseException:
         # Solutions run in their own process groups, so they would outlive the runner
         pool.shutdown(wait=False, cancel_futures=True)
         kill_active()
         raise
     finally:
+        progress.close()
         pool.shutdown()
     return results
 
@@ -101,8 +179,8 @@ def run(args: argparse.Namespace) -> int:
         results = run_all(problems, find_solutions(root), limits, root, args.jobs)
 
     results.sort(key=lambda r: (r.problem, r.run))
-    columns = ['problem', 'run', 'status', 'answer', 'time', 'peak_mb', 'detail']
-    rows = [[clip(getattr(r, c)) for c in columns] for r in results]
+    columns = ['problem', 'run', 'status', 'answer', 'verified', 'time', 'peak_mb', 'detail']
+    rows = [[table_value(r, c) for c in columns] for r in results]
     print(Table(columns, rows))
     print(', '.join(f'{s}: {n}' for s, n in Counter(r.status for r in results).most_common()))
 

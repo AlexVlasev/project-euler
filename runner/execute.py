@@ -66,6 +66,17 @@ class _Watch:
     pids: set[int] = field(default_factory=set)
 
 
+@dataclass
+class Progress:
+    problem: int
+    start: float = field(default_factory=time.monotonic)
+    rss: int = 0  # current memory of the file's process tree, updated by the watchdog
+
+
+# Files running right now, by problem, for the live progress line
+running: dict[int, Progress] = {}
+
+
 def find_solutions(root: Path = ROOT) -> dict[int, Path]:
     pattern = 'solutions/PE_*s/PE_*.py'
     return {int(path.stem.split('_')[1]): path for path in sorted(root.glob(pattern))}
@@ -102,7 +113,9 @@ def _kill_group(popen: subprocess.Popen) -> None:
         pass
 
 
-def _watch(popen: subprocess.Popen, limits: Limits, output: TextIO) -> _Watch:
+def _watch(
+    popen: subprocess.Popen, limits: Limits, output: TextIO, progress: Progress | None = None
+) -> _Watch:
     """Kill the process above the memory limit, or when no run starts or ends for too long."""
     watch = _Watch()
     last_progress = time.monotonic()
@@ -110,9 +123,12 @@ def _watch(popen: subprocess.Popen, limits: Limits, output: TextIO) -> _Watch:
     proc = psutil.Process(popen.pid)
     while popen.poll() is None:
         try:
-            watch.peak = max(watch.peak, _tree_rss(proc))
+            rss = _tree_rss(proc)
         except psutil.NoSuchProcess:
             break
+        watch.peak = max(watch.peak, rss)
+        if progress:
+            progress.rss = rss
         chunk = tail + output.read()
         if RUNNER_PREFIX in chunk:
             last_progress = time.monotonic()
@@ -161,10 +177,12 @@ def run_file(problem: int, path: Path, limits: Limits, root: Path = ROOT) -> lis
             start_new_session=True,  # own process group, so the whole tree can be killed
         )
         _active.add(popen)
+        running[problem] = Progress(problem, start)
         try:
-            watch = _watch(popen, limits, progress)
+            watch = _watch(popen, limits, progress, running[problem])
         finally:
             _active.discard(popen)
+            running.pop(problem, None)
         wall = time.monotonic() - start
         out.seek(0)
         err.seek(0)
