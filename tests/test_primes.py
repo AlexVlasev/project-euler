@@ -48,7 +48,7 @@ def test_postponed_sieve_skip2():
     assert list(islice(postponed_sieve(skip2=True), 5)) == PRIMES[1:6]
 
 
-@pytest.mark.parametrize('limit', [2, 3, 10, 97, 100, 1000, LIMIT])
+@pytest.mark.parametrize('limit', [0, 1, 2, 3, 10, 97, 100, 1000, LIMIT])
 def test_sieve_with_limit(limit):
     assert list(sieve(limit)) == primes_up_to(limit)
 

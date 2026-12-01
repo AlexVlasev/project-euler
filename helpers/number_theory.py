@@ -15,7 +15,6 @@ from sortedcontainers.sortedlist import SortedList
 from helpers.iteration import product
 from helpers.multiplicative_order import gcd, mod_inverse
 
-FACTS = []
 FACTOR_CACHE = dict()
 SMALL_P = {2, 3, 5, 7, 11, 13, 17, 19}
 CACHE = dict()
@@ -24,105 +23,43 @@ FactorDict = dict[int, int]
 FactorList = list[tuple[int, int]]
 
 
-def factorize(number: int, prime_numbers: Iterable[int] | None = None) -> FactorDict:
+def factorize(
+    number: int, prime_numbers: Iterable[int] | None = None, cached: bool = False
+) -> FactorDict:
     """
-    Factorize a number via trial division given an optional list of prime numbers
+    Factorize a number via trial division by the primes up to its square root.
+    The optional prime numbers must reach sqrt(number); by default they are generated.
     """
+    if cached and number in FACTOR_CACHE:
+        return FACTOR_CACHE[number]
+    if number == 1:
+        return dict()
+
+    num = number
     factors = dict()
-    current = number
-
-    if prime_numbers:
-        ps = prime_numbers
-    else:
-        ps = primes(number + 1)
-
-    for p in ps:
-        while current % p == 0 and current != 1:
-            current = int(current / p)
-            if p not in factors:
-                factors[p] = 1
-            else:
-                factors[p] += 1
-        if current == 1:
+    root = isqrt(number)
+    # Generated primes always reach sqrt(number); a given list has to be checked
+    covered = prime_numbers is None
+    prime = 1
+    for prime in prime_numbers if prime_numbers is not None else sieve(root):
+        if prime > root:
+            covered = True
             break
+        while num % prime == 0:
+            factors[prime] = factors.get(prime, 0) + 1
+            num //= prime
+        if num == 1:
+            break
+
+    # What remains after dividing out the primes up to sqrt(number) is 1 or a prime
+    if num > 1:
+        if not covered and prime * prime < num:
+            raise ValueError(f'prime_numbers must reach sqrt({number}) to factorize it')
+        factors[num] = factors.get(num, 0) + 1
+
+    if cached:
+        FACTOR_CACHE[number] = factors
     return factors
-
-
-def number_of_divisors(number: int) -> int:
-    """
-    Get the number of unique divisors using a factorization obtained by trial division.
-    """
-    factors = factorize(number)
-    divisors = 1
-    for _, power in factors.items():
-        divisors *= power + 1
-    return divisors
-
-
-def sum_of_divisors(number: int, div_power: int = 1) -> int:
-    """
-    Get the sum of unique divisors using a factorization obtained by trial division.
-    """
-    factors = factorize(number)
-    total = 1
-    for prime, power in factors.items():
-        prime_power = prime**div_power
-        total *= int((prime_power ** (power + 1) - 1) / (prime_power - 1))
-    return total
-
-
-def _mod(number: int, mod: int | None = None):
-    if mod:
-        return number % mod
-    else:
-        return number
-
-
-def sod_log_function(p: int, power: int, modNumber: int | None = None) -> float:
-    return power * log(p) - log(p - 1)
-
-
-def sod_function(p: int, power: int, modNumber: int | None = None) -> int:
-    prime_power = pow(p, power)
-    denominator = p - 1
-    return (prime_power - 1) // denominator
-
-
-def sod_function_mod(p: int, power: int, modNumber: int | None = None) -> int:
-    prime_power = pow(p, power + 1, modNumber)
-    denominator = pow(p - 1, -1, modNumber)
-    return (prime_power - 1) // denominator
-
-
-# Sum of divisors functions
-SOD_FUNCTIONS = {
-    'log': sod_log_function,
-    'normal': sod_function,
-    'modded': sod_function_mod,
-}
-
-
-def get_factorizations(limit: int, prime_numbers: Sequence[int] | None = None) -> list[FactorDict]:
-    """
-    Factorize a list of integers given an optional list of prime numbers.
-    """
-    if prime_numbers:
-        ps = prime_numbers
-    else:
-        ps = primes(limit)
-
-    factorizations = [dict() for _ in range(limit)]
-    for p in ps:
-        multiplied = 1
-        power = 0
-        while multiplied < limit:
-            multiplied *= p
-            current = multiplied
-            power += 1
-            while current < limit:
-                factorizations[current][p] = power
-                current += multiplied
-    return factorizations
 
 
 def primorial(limit: int) -> int:
@@ -188,13 +125,16 @@ def postponed_sieve(skip2: bool = False, cutoff: int = 0) -> Generator[int]:
 
 def sieve(limit: int | None = None) -> Generator[int]:
     for prime in postponed_sieve():
-        if limit and prime > limit:
+        if limit is not None and prime > limit:
             return
         yield prime
 
 
-def get_factorizations_with_sieve(limit: int, primes: Iterable | None = None) -> list[FactorDict]:
-    _primes = primes if primes else sieve(limit)
+def get_factorizations(limit: int, prime_numbers: Iterable[int] | None = None) -> list[FactorDict]:
+    """
+    Factorize every integer below limit, given an optional list of prime numbers.
+    """
+    _primes = prime_numbers if prime_numbers else sieve(limit)
     factorizations = [dict() for _ in range(limit)]
     for p in _primes:
         multiplied = 1
@@ -251,30 +191,13 @@ class Factorization:
         return Factorization(factors)
 
     def num_divisors(self, mod: int | None = None) -> int:
-        return product((power + 1 for power in self._factors.values()), mod=mod)
+        return num_divisors(self._factors, mod=mod)
 
-    def __choose_sod_function(self, mod: int | None = None, logged: bool = False) -> Callable:
-        if logged:
-            return SOD_FUNCTIONS['log']
+    def sum_divisors(self, k: int = 1, mod: int | None = None) -> int:
+        return sum_divisors(self._factors, k=k, mod=mod)
 
-        if mod:
-            return SOD_FUNCTIONS['modded']
-
-        def modded(args, mod):
-            func = SOD_FUNCTIONS['normal']
-            result = func(*args, modNumber=mod)
-            return result
-
-        return modded
-
-    def sum_divisors(self, mod: int | None = None, logged: bool = False) -> int:
-        element = self.__choose_sod_function(mod=mod, logged=logged)
-        generator = (element(p, power, modNumber=mod) for p, power in self.factors.items())
-        if logged:
-            return sum(generator)
-
-        result = product(generator, mod)
-        return _mod(result, mod)
+    def log_sum_divisors(self) -> float:
+        return log_sum_divisors(self._factors)
 
     def to_product(self) -> int:
         return product(p**power for p, power in self.factors.items())
@@ -285,76 +208,14 @@ class Factorization:
                 return False
         return True
 
-    def phi(self) -> int:
-        return product([p ** (a - 1) * (p - 1) for p, a in self.factors.items()])
+    def phi(self, mod: int | None = None) -> int:
+        return euler_phi(self._factors, mod=mod)
+
+    def log_phi(self) -> float:
+        return log_euler_phi(self._factors)
 
     def __str__(self):
         return str(self.factors)
-
-
-class FactorizationWithList:
-    """
-    Perform multiplicative operations on numbers given their factorizations.
-    This is an alternative class that uses a fixed list of prime_numbers.
-    """
-
-    def __init__(self, powers: list, prime_numbers: list[int], mod: int | None = None):
-        self.powers = powers
-        self.prime_numbers = prime_numbers
-        self.length = len(prime_numbers)
-        self.mod = mod
-
-    def __pow__(self, exponent: int) -> FactorizationWithList:
-        for index in range(self.length):
-            self.powers[index] *= exponent
-        return self
-
-    def __mul__(self, other: FactorizationWithList) -> FactorizationWithList:
-        powers = other.powers
-        for index in range(self.length):
-            self.powers[index] += powers[index]
-        return self
-
-    def __truediv__(self, other: FactorizationWithList) -> FactorizationWithList:
-        powers = other.powers
-        for index in range(self.length):
-            self.powers[index] -= powers[index]
-        return self
-
-    def num_divisors(self, mod: int | None = None) -> int:
-        return product((power + 1 for power in self.powers), mod=mod)
-
-    def __choose_sod_function(self, mod: int | None = None) -> Callable:
-        if mod:
-            return SOD_FUNCTIONS['modded']
-
-        def modded(args, modNumber):
-            func = SOD_FUNCTIONS['normal']
-            result = func(*args, modNumber=modNumber)
-            return result
-
-        return modded
-
-    def sum_divisors(self, mod: int | None = None) -> int:
-        element = self.__choose_sod_function(mod)
-        generator = (
-            element(prime, power, modNumber=mod)
-            for prime, power in zip(self.prime_numbers, self.powers)
-        )
-        result = product(generator, mod)
-        return _mod(result, mod)
-
-    def to_product(self) -> int:
-        generator = (
-            pow(prime, power, self.mod) for prime, power in zip(self.prime_numbers, self.powers)
-        )
-        return product(generator, mod=self.mod)
-
-    def square_free(self) -> bool:
-        for power in self.powers:
-            if power > 1:
-                return False
-        return True
 
 
 def build_factorizations(limit, primes: list[int]) -> dict[int, Factorization]:
@@ -391,8 +252,8 @@ def power_in_factorial(n: int, prime: int) -> int:
     divided = n
     power = 0
     while divided >= prime:
-        divided /= prime
-        power += int(divided)
+        divided //= prime
+        power += divided
     return power
 
 
@@ -456,62 +317,70 @@ def get_factorizations_cached(factorization: FactorDict) -> set[tuple[int, ...]]
 
 def div_power(number: int, prime: int) -> int:
     rem, power = number, 0
-    while rem > 1:
-        rem /= prime
-        power += int(rem)
+    while rem > 0:
+        if rem % prime != 0:
+            break
+        rem //= prime
+        power += 1
     return power
 
 
 @cache
 def div_pa(p: int, a: int) -> int:
+    """
+    The sum of the divisors of p^a, i.e. 1 + p + ... + p^a.
+    """
     return (pow(p, a + 1) - 1) // (p - 1)
 
 
-@cache
-def sum_divs(number: int) -> int:
-    factors = FACTS[number]
-    prod = 1
-    for prime, power in factors.items():
-        prod *= div_pa(prime, power)
-    return prod
+def num_divisors(factors: FactorDict, mod: int | None = None) -> int:
+    """
+    The number of divisors of a number, given its factorization.
+    """
+    return product((power + 1 for power in factors.values()), mod=mod)
 
 
-@cache
-def num_divs(r: int) -> int:
-    factors = FACTS[r]
-    prod = 1
-    for power in factors.values():
-        prod *= power + 1
-    return prod
+def sum_divisors(factors: FactorDict, k: int = 1, mod: int | None = None) -> int:
+    """
+    The sum of the k-th powers of the divisors of a number (sigma_k), given its factorization.
+    With mod, each p^k - 1 has to be invertible modulo mod (e.g. mod is a large prime).
+    """
+    if k == 0:
+        return num_divisors(factors, mod=mod)
+    if mod is None:
+        if k == 1:
+            return product(div_pa(p, a) for p, a in factors.items())
+        return product((p ** (k * (a + 1)) - 1) // (p**k - 1) for p, a in factors.items())
+    terms = (
+        (pow(p, k * (a + 1), mod) - 1) * pow(pow(p, k, mod) - 1, -1, mod)
+        for p, a in factors.items()
+    )
+    return product(terms, mod=mod)
 
 
-def factor_integer_cached(number: int, primes: Iterable[int]) -> FactorDict:
-    global FACTOR_CACHE
+def log_sum_divisors(factors: FactorDict) -> float:
+    """
+    The natural log of the sum of the divisors, for when the sum itself gets too large.
+    """
+    return sum(log(div_pa(p, a)) for p, a in factors.items())
 
-    if number in (2, 3, 5):
-        return {number: 1}
 
-    if number in FACTOR_CACHE:
-        return FACTOR_CACHE[number]
+class DivisorTable:
+    """
+    Cached divisor counts and sums for the numbers in a factorization table,
+    such as the one from get_factorizations.
+    """
 
-    limit = number + 1
-    factorization = dict()
+    def __init__(self, factorizations: Sequence[FactorDict]):
+        self.factorizations = factorizations
 
-    current = number
-    for p in primes:
-        if p > limit:
-            break
-        if current == 1:
-            break
-        while current % p == 0:
-            current //= p
-            if p not in factorization:
-                factorization[p] = 0
-            factorization[p] += 1
+    @cache
+    def num_divisors(self, number: int) -> int:
+        return num_divisors(self.factorizations[number])
 
-    FACTOR_CACHE[number] = factorization
-
-    return factorization
+    @cache
+    def sum_divisors(self, number: int) -> int:
+        return sum_divisors(self.factorizations[number])
 
 
 def get_mobius(limit: int, primes: list[int]) -> SortedList:
@@ -535,34 +404,6 @@ def get_mobius(limit: int, primes: list[int]) -> SortedList:
         for item in new_mob:
             mobius.add(item)
     return mobius
-
-
-def factor_trial(number: int, primes: list[int]) -> FactorDict:
-    if number == 1:
-        return dict()
-
-    num = number
-    factors = dict()
-    root = isqrt(number)
-    print(number)
-    for prime in primes:
-        if num == prime:
-            factors[prime] = factors.get(prime, 0) + 1
-            num //= prime
-        if prime > root:
-            break
-        while num % prime == 0:
-            factors[prime] = factors.get(prime, 0) + 1
-            num //= prime
-
-    if num == 1:
-        return factors
-
-    factors_2 = factor_trial(num, primes)
-    for prime, a in factors_2.items():
-        factors[prime] = factors.get(prime, 0) + a
-
-    return factors
 
 
 def sieve_direct(n: int) -> list[int]:
@@ -595,45 +436,8 @@ def coprimes(number: int, cutoff: int = 0) -> list[int]:
     return numbers
 
 
-def euler_phi_naive(n: int) -> int:
-    return len(coprimes(n))
-
-
-def factor_trial2(n: int, gen_primes: bool = True, prime_list: list[int] = []) -> FactorList:
-    if n < 2:
-        return []
-    elif n % 2 == 0:
-        return simple_fact(n, 2, gen_primes, prime_list)
-    elif n % 3 == 0:
-        return simple_fact(n, 3, gen_primes, prime_list)
-    elif n % 5 == 0:
-        return simple_fact(n, 5, gen_primes, prime_list)
-    elif n % 7 == 0:
-        return simple_fact(n, 7, gen_primes, prime_list)
-
-    factorization = []
-    root = int(np.sqrt(n))
-    if gen_primes:
-        primes = sieve_direct(root + 1)
-    else:
-        primes = prime_list
-    index = 0
-    p = 1
-    while n > 1 and p <= root and index < len(primes):
-        p = primes[index]
-        if n % p == 0:
-            power = div_power(n, p)
-            factorization.append((p, power))
-            n //= p**power
-        index += 1
-    if n > 1 and len(factorization) == 0:
-        factorization = [(n, 1)]
-    elif n > 1 and len(factorization) > 0:
-        factorization.append((n, 1))
-    return factorization
-
-
-def combine_factorizations(fact1: list, fact2: list) -> list[tuple[int, int]]:
+def combine_factorizations(fact1, fact2) -> list[tuple[int, int]]:
+    # Accepts dicts or lists of (prime, power) pairs
     dict1 = dict(fact1)
     dict2 = dict(fact2)
     for key in dict2:
@@ -644,50 +448,17 @@ def combine_factorizations(fact1: list, fact2: list) -> list[tuple[int, int]]:
     return list(dict1.items())
 
 
-def simple_fact(n: int, p: int, gen_primes: bool = True, prime_list: list[int] = []):
-    power = div_power(n, p)
-    num = pow(p, power)
-    fact = factor_trial2(n // num, gen_primes, prime_list)
-    return combine_factorizations([(p, power)], fact)
-
-
 def is_prime_trial(p):
     if p <= 1:
         return False
     elif p > 1:
-        factorization = factor_trial2(p)
-        if len(factorization) == 1 and factorization[0][1] == 1:
+        factorization = factorize(p)
+        if factorization == {p: 1}:
             return True
         else:
             return False
     else:
         return True
-
-
-def from_factorization_list(factorization) -> int:
-    return product(map(lambda x: x[0] ** x[1], factorization))
-
-
-def num_of_divisors_list(factorization: FactorList) -> int:
-    return product([pair[1] + 1 for pair in factorization])
-
-
-def divisor_sigma(number: int, power: int) -> int:
-    fact = factor_trial2(number)
-    if power == 0:
-        return num_of_divisors_list(fact)
-    else:
-        prod = 1
-        for i in range(len(fact)):
-            prime = fact[i][0]
-            exponent = fact[i][1]
-            prod *= (prime ** ((exponent + 1) * power) - 1) / (prime**power - 1)
-        return prod
-
-
-def sum_of_divisors_list(factorization: FactorList) -> int:
-    generator = ((p ** (a + 1) - 1) // (p - 1) for p, a in factorization)
-    return int(product(generator))
 
 
 def factorial(number: int, mod: int = 0):
@@ -712,28 +483,22 @@ def factorial(number: int, mod: int = 0):
             return result
 
 
-def euler_phi(number: int, gen_primes: bool = True, prime_list: list[int] = []) -> int:
-    fact = factor_trial2(number, gen_primes, prime_list)
-    return product([p ** (a - 1) * (p - 1) for p, a in fact])
+def euler_phi(factors: FactorDict, mod: int | None = None) -> int:
+    """
+    Euler's totient of a number, given its factorization.
+    """
+    return product((pow(p, a - 1, mod) * (p - 1) for p, a in factors.items()), mod=mod)
 
 
-def euler_phi_log(number: int, gen_primes: bool = True, prime_list: list[int] = []) -> float:
-    fact = factor_trial2(number, gen_primes, prime_list)
-    return sum([(a - 1) * log(p) + log(p - 1) for p, a in fact])
-
-
-def euler_phi2(number: int, gen_primes: bool = True, prime_list: list[int] = []) -> float:
-    fact = factor_trial2(number, gen_primes, prime_list)
-    prod = number
-    for p, _ in fact:
-        prod *= (p - 1) / p
-    return prod
+def log_euler_phi(factors: FactorDict) -> float:
+    """
+    The natural log of Euler's totient, for when the totient itself gets too large.
+    """
+    return sum((a - 1) * log(p) + log(p - 1) for p, a in factors.items())
 
 
 def radical(number) -> int:
-    fact = factor_trial2(number)
-    primes = (p for p, _ in fact)
-    return product(primes)
+    return product(factorize(number))
 
 
 def gen_pell_solutions(x1: int, y1: int, n: int, N: int, cutoff: int = 0):
@@ -813,9 +578,9 @@ def is_prime2(n: int, b: int) -> bool:
 
 def primitive_root(prime: int, gen_primes: bool = True, prime_list: list[int] = []) -> int | None:
     phi = prime - 1
-    factorization = factor_trial2(phi, gen_primes=gen_primes, prime_list=prime_list)
+    factorization = factorize(phi, None if gen_primes else prime_list)
     # print(factorization)
-    factors = [x[0] for x in factorization]
+    factors = list(factorization)
     # print(factors)
     for x in range(1, prime):
         is_primitive = True
@@ -852,6 +617,37 @@ def primitive_root(prime: int, gen_primes: bool = True, prime_list: list[int] = 
 # UNUSED: not imported by any solution; kept for reference.
 # Move a function above this line when a solution starts using it.
 # ============================================================================
+
+# Divisor functions
+
+
+def divisor_sigma(number: int, power: int) -> int:
+    fact = list(factorize(number).items())
+    if power == 0:
+        return num_divisors(dict(fact))
+    else:
+        prod = 1
+        for i in range(len(fact)):
+            prime = fact[i][0]
+            exponent = fact[i][1]
+            prod *= (prime ** ((exponent + 1) * power) - 1) // (prime**power - 1)
+        return prod
+
+
+# Totient
+
+
+def euler_phi_naive(n: int) -> int:
+    return len(coprimes(n))
+
+
+def euler_phi2(number: int, gen_primes: bool = True, prime_list: list[int] = []) -> float:
+    fact = factorize(number, None if gen_primes else prime_list).items()
+    prod = number
+    for p, _ in fact:
+        prod *= (p - 1) / p
+    return prod
+
 
 # Prime counting
 
