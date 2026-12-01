@@ -4,7 +4,6 @@ from functools import cache
 
 import numpy as np
 
-from helpers.decorators import cached
 from helpers.errors import (
     EmptyItemListError,
     InvalidArgumentError,
@@ -39,7 +38,7 @@ class PartitionsFromList:
         self.minimum = min(self.array_set)
         self.maximum = max(self.array_set)
 
-    @cached
+    @cache
     def partition(self, element: int, maximum: int | None = None) -> int:
         # print(element, maximum)
         if maximum is None:
@@ -176,12 +175,12 @@ start = {
 }
 
 
-@cached
+@cache
 def general_pentagonal_number(k):
     return k * (3 * k - 1) // 2
 
 
-@cached
+@cache
 def num_partitions(number: int) -> int:
     """
     Generate the number of partitions of a positive integer, with cache
