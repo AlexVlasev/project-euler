@@ -22,7 +22,9 @@ def permutations_basic(chars) -> list[str]:
         return result
 
 
-def get_permutations(elements: list[object], n, option="default", style="default") -> list[tuple[object, ...]] | list[list[object]]:
+def get_permutations(
+    elements: list[object], n, option="default", style="default"
+) -> list[tuple[object, ...]] | list[list[object]]:
     if n == 0:
         return [()]
 

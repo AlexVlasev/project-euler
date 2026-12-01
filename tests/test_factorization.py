@@ -3,9 +3,8 @@ from math import isclose, log, prod
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.number_theory import (
-    Factorization,
-    build_factorizations,
+from helpers.arithmetic import Factorization, build_factorizations
+from helpers.factorization import (
     combine_factorizations,
     div_power,
     factorize,
@@ -16,8 +15,8 @@ from helpers.number_theory import (
     get_factorizations_cached,
     power_in_factorial,
     radical,
-    sieve_direct,
 )
+from helpers.primes import sieve_direct
 
 LIMIT = 5_000
 PRIMES = sieve_direct(LIMIT)

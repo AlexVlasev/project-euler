@@ -3,15 +3,15 @@ from math import isclose, log
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.number_theory import (
+from helpers.arithmetic import (
     DivisorTable,
     div_pa,
     divisor_sigma,
-    get_factorizations,
     log_sum_divisors,
     num_divisors,
     sum_divisors,
 )
+from helpers.factorization import get_factorizations
 
 LIMIT = 2_000
 MOD = 1_000_000_007

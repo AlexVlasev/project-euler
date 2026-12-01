@@ -40,4 +40,3 @@ def dot(u, v):
 
 def angle(u, v, rs):
     return acos(dot(u, v) / rs)
-

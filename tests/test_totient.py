@@ -3,16 +3,16 @@ from math import gcd, isclose, log
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.number_theory import (
+from helpers.arithmetic import (
     Factorization,
     coprimes,
     euler_phi,
     euler_phi2,
     euler_phi_naive,
-    factorize,
     log_euler_phi,
-    sieve_direct,
 )
+from helpers.factorization import factorize
+from helpers.primes import sieve_direct
 
 LIMIT = 2_000
 PRIMES = sieve_direct(LIMIT)

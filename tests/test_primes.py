@@ -3,13 +3,13 @@ from itertools import islice
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.number_theory import (
+from helpers.factorization import is_prime_trial
+from helpers.primes import (
     fast_prime_pi,
     fast_sum_pi,
     is_prime,
     is_prime2,
     is_prime_cached,
-    is_prime_trial,
     postponed_sieve,
     prime_pi2,
     sieve,

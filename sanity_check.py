@@ -37,7 +37,7 @@ def checkPythagoreanTriples():
 
 
 def checkNumberTheory():
-    from helpers.number_theory import get_factorizations
+    from helpers.factorization import get_factorizations
     from helpers.iteration import product
 
     factorizations = get_factorizations(1000)

@@ -9,7 +9,7 @@ import psutil
 import numpy as np
 
 from helpers.errors import InvalidArgumentError
-from helpers.number_theory import coprimes
+from helpers.arithmetic import coprimes
 
 Triple = tuple[int, int, int]
 

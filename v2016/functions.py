@@ -1,5 +1,5 @@
 from helpers.decorators import cached
-from helpers.number_theory import is_prime2
+from helpers.primes import is_prime2
 
 
 @cached

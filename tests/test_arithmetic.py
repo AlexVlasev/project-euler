@@ -1,15 +1,10 @@
-from math import factorial as reference_factorial, prod
+from math import prod
 
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.number_theory import (
-    build_factorizations,
-    factorial,
-    get_mobius,
-    primorial_prime,
-    sieve_direct,
-)
+from helpers.arithmetic import build_factorizations, get_mobius
+from helpers.primes import primorial_prime, sieve_direct
 
 PRIMES = sieve_direct(2_000)
 
@@ -26,28 +21,18 @@ def reference_mobius(n: int) -> int:
     return -sign if n > 1 else sign
 
 
-@given(st.integers(min_value=0, max_value=300))
-def test_factorial(n):
-    assert factorial(n) == reference_factorial(n)
-
-
-@given(st.integers(min_value=0, max_value=300), st.integers(min_value=2, max_value=10**9))
-def test_factorial_mod(n, mod):
-    assert factorial(n, mod=mod) == reference_factorial(n) % mod
-
-
-FEW_PRIMES = pytest.mark.xfail(
-    reason='progress printing divides by len(primes) // 100, which is 0 below 100 primes',
-    strict=True,
-)
-
-
-@pytest.mark.parametrize(
-    'limit', [1, pytest.param(10, marks=FEW_PRIMES), pytest.param(100, marks=FEW_PRIMES), 1000]
-)
+@pytest.mark.parametrize('limit', [1, 10, 100, 1000])
 def test_get_mobius(limit):
     expected = [(n, reference_mobius(n)) for n in range(1, limit + 1) if reference_mobius(n) != 0]
     assert list(get_mobius(limit, sieve_direct(limit))) == expected
+
+
+@pytest.mark.xfail(
+    reason='verbose progress divides by len(primes) // 100, which is 0 below 100 primes',
+    strict=True,
+)
+def test_get_mobius_verbose_with_few_primes():
+    assert list(get_mobius(10, sieve_direct(10), verbose=True))[:3] == [(1, 1), (2, -1), (3, -1)]
 
 
 def test_get_mobius_large():

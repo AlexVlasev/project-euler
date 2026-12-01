@@ -3,14 +3,14 @@ from math import gcd, prod
 import pytest
 from hypothesis import assume, given, strategies as st
 
-from helpers.number_theory import (
+from helpers.modular import (
     chinese_rem_coprime,
     divides,
     gcd_extended,
     gen_pell_solutions,
     primitive_root,
-    sieve_direct,
 )
+from helpers.primes import sieve_direct
 
 PRIMES = sieve_direct(2_000)
 integers = st.integers(min_value=-1000, max_value=1000)

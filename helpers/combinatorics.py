@@ -4,7 +4,8 @@ from functools import cache
 from collections.abc import Iterable
 
 from helpers.iteration import pad_list, product
-from helpers.number_theory import chinese_rem_coprime, factorial
+from math import factorial
+from helpers.modular import chinese_rem_coprime
 from helpers.utils import integer_digits
 
 

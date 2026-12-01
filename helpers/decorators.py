@@ -38,13 +38,13 @@ def cached_with_stats(stats_obj: dict) -> Callable:
 def timed(func: Callable) -> Callable:
     @wraps(func)
     def timed_func(*args, **kwargs):
-        print('='*90)
+        print('=' * 90)
         start = time.time()
         result = func(*args, **kwargs)
         end = time.time()
         diff = end - start
         print(result)
-        print('='*90)
+        print('=' * 90)
         arg_string = ', '.join(map(str, args))
         print(f'Computing {func.__name__}({arg_string}) took {diff:.4} seconds')
         return result
