@@ -1,43 +1,21 @@
+from collections.abc import Iterable
 from itertools import permutations
 
 
-def get_unique_perms(partition):
-    unique = set()
-    for p in permutations(partition):
-        unique.add(tuple(p))
-    return list(unique)
+def get_unique_perms[T](partition: Iterable[T]) -> list[tuple[T, ...]]:
+    return list(set(permutations(partition)))
 
 
-def permutations_basic(chars) -> list[str]:
-    if len(chars) == 1:
-        return chars
-    else:
-        result = []
-        for ch in chars:
-            temp = list(chars[:])
-            temp.remove(ch)
-            perms = permutations_basic(temp)
-            for p in perms:
-                result.append(p + ch)
-        return result
+def permutations_basic(chars: str) -> list[str]:
+    return [''.join(p) for p in permutations(chars)]
 
 
-def get_permutations(
-    elements: list[object], n, option="default", style="default"
-) -> list[tuple[object, ...]] | list[list[object]]:
-    if n == 0:
-        return [()]
-
-    perms = []
-    for k in range(len(elements)):
-        num = elements[k]
-        lis_copy = list(elements[:])
-        lis_copy.remove(num)
-        new = get_permutations(lis_copy, n - 1)
-        new = tuple(map(lambda x: x + (num,), new))
-        perms.extend(new)
+def get_permutations[T](
+    elements: Iterable[T], n: int, option: str = "default", style: str = "default"
+) -> list[tuple[T, ...]] | list[list[T]]:
+    perms = list(permutations(elements, n))
     if option == "unique":
         perms = list(set(perms))
     if style == "list":
-        perms = list(map(list, perms))
+        return list(map(list, perms))
     return perms

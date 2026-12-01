@@ -1,13 +1,12 @@
-from math import sqrt
+from math import isqrt
 
 from helpers.errors import InvalidArgumentError
-from helpers.digits import integer_digits
 
 
 def is_palindrome(obj: object) -> bool:
     """
     Check if a sequence is a palindrome.
-    This accepts
+    This accepts int, float and string.
     """
     if type(obj) not in (int, float, str):
         raise InvalidArgumentError(
@@ -25,7 +24,8 @@ def is_pandigital(obj: object, min_digit: int = 0, max_digit: int = 9, exact: bo
     """
     Check to see if a sequence is pandigital, that is
     it includes all digits from min_digit to max_digit.
-    This is not limited to
+    This accepts int, float and string.
+    With exact, each of those digits must appear exactly once and nothing else.
     """
     if min_digit > max_digit:
         raise InvalidArgumentError('The provided max_digit is too small')
@@ -35,6 +35,9 @@ def is_pandigital(obj: object, min_digit: int = 0, max_digit: int = 9, exact: bo
             f'The sequence type must be one of int, float or str. {type(obj)} provided.'
         )
 
+    if exact:
+        return sorted(str(obj)) == [str(k) for k in range(min_digit, max_digit + 1)]
+
     digits = set(str(obj))
     for k in range(min_digit, max_digit + 1):
         if str(k) not in digits:
@@ -42,26 +45,34 @@ def is_pandigital(obj: object, min_digit: int = 0, max_digit: int = 9, exact: bo
     return True
 
 
-def is_pandigital2(number: int, max_digit: int) -> bool:
-    """When each digit needs to be seen exactly once"""
-    digits = sorted(integer_digits(number))
-    return digits == list(range(1, max_digit + 1))
-
-
 def is_square(number: int) -> bool:
-    root = int(sqrt(number))
-    root2 = root * root
-    if root2 == number or root2 + 2 * root + 1 == number or root2 - 2 * root + 1 == number:
-        return True
-    return False
+    if number < 0:
+        raise InvalidArgumentError(f'The number must be nonnegative. {number} provided.')
+
+    root = isqrt(number)
+    return root * root == number
+
+
+# UNUSED: not imported by any solution; kept for reference.
+
+
+def icbrt(number: int) -> int:
+    """
+    Integer cube root, rounded towards zero, using Newton's method.
+    The initial guess is at least the cube root, so the iteration decreases until it settles.
+    """
+    if number == 0:
+        return 0
+
+    n = abs(number)
+    x = 1 << ((n.bit_length() + 2) // 3)
+    y = (2 * x + n // (x * x)) // 3
+    while y < x:
+        x = y
+        y = (2 * x + n // (x * x)) // 3
+    return x if number > 0 else -x
 
 
 def is_cube(number: int) -> bool:
-    root = int(number ** (1 / 3))
-    root2 = root * root
-    root3 = root * root2
-    base = root3 + 3 * root
-    other = 3 * root2 + 1
-    if root3 == number or base + other == number or base - other == number:
-        return True
-    return False
+    root = icbrt(number)
+    return root * root * root == number

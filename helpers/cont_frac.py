@@ -6,8 +6,6 @@ def cont_frac_coeffs(p: int, q: int) -> list[int]:
     while q:
         a.append(p // q)
         p, q = q, p % q
-    # print(a)
-    # input()
     return a
 
 
@@ -20,28 +18,23 @@ def convergents(a: Iterable[int]) -> tuple[list[int], list[int]]:
     return p, q
 
 
+def from_cont_fraction(coeffs: Sequence[int]) -> list[list[int]]:
+    # Same as convergents, as [p, q] pairs and without the two seed values
+    return [list(pair) for pair in zip(*convergents(coeffs))][2:]
+
+
+# UNUSED: not imported by any solution; kept for reference.
+
+
 def continued_fraction(x: float, length: int = 10) -> list[int]:
     if length == 1:
         return [int(x)]
     else:
         int_part = int(x)
         frac_part = x - int_part
-        next = 1.0 / frac_part
+        if frac_part == 0:
+            return [int_part]
+        next_x = 1.0 / frac_part
         fraction = [int_part]
-        fraction.extend(continued_fraction(next, length - 1))
+        fraction.extend(continued_fraction(next_x, length - 1))
         return fraction
-
-
-def from_cont_fraction(coeffs: Sequence[int]) -> list[list[int]]:
-    L = len(coeffs)
-    if L == 0:
-        return []
-    conv = [[coeffs[0], 1]]  # convergent
-    if L >= 2:
-        conv.append([coeffs[0] * coeffs[1] + 1, coeffs[1]])
-    if L >= 3:
-        for k in range(2, L):
-            a, r, s = coeffs[k], conv[k - 1], conv[k - 2]
-            n, d = a * r[0] + s[0], a * r[1] + s[1]
-            conv.append([n, d])
-    return conv

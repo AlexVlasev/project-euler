@@ -4,17 +4,17 @@ def file_lines(filepath: str) -> list[str]:
         return list(lines)
 
 
-def pyramid(filepath: str) -> list[list[int]]:
-    lines = file_lines(filepath)
-    lines = [list(map(int, line.strip().split(' '))) for line in lines]
-    return lines
+def int_rows(filepath: str) -> list[list[int]]:
+    # Rows of whitespace-separated integers, skipping blank lines
+    return [list(map(int, line.split())) for line in file_lines(filepath) if line]
 
 
 def convert_file_to_matrix(filepath: str, delimiter: str = ',') -> list[list[int]]:
-    # assumes the file ends in a new line
+    # Skips blank lines
     mat = []
     for line in file_lines(filepath):
-        items = line.rstrip().split(delimiter)
-        items = filter(lambda x: x != '', items)
+        if not line:
+            continue
+        items = filter(lambda x: x != '', line.split(delimiter))
         mat.append(list(map(int, items)))
     return mat
