@@ -6,7 +6,6 @@ name = "pypi"
 [packages]
 numpy = "*"
 psutil = "*"
-pyprimesieve = "*"
 sortedcontainers = "*"
 
 [dev-packages]
@@ -15,7 +14,6 @@ pytest-cov = "*"
 pyright = "*"
 hypothesis = "*"
 black = "*"
-
 
 [requires]
 python_version = "3.13"

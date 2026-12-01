@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "15558dc78b36d1eb679ef292e0ead749a34c000b7d3c0d71be22304871122745"
+            "sha256": "e244d9b5dc7dd828aca0115b3df32874190b51418221dc648be89ddddedf0913"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -116,13 +116,6 @@
             "index": "pypi",
             "markers": "python_version >= '3.6'",
             "version": "==7.2.2"
-        },
-        "pyprimesieve": {
-            "hashes": [
-                "sha256:a35ff1fe6453ba3c6e833dd1ac4719a23644e6130294159366eeaea96f1894a5"
-            ],
-            "index": "pypi",
-            "version": "==0.1.6"
         },
         "sortedcontainers": {
             "hashes": [
