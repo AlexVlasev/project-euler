@@ -1,6 +1,6 @@
 from string import ascii_lowercase
 
-from helpers.errors import InvalidArgumentError
+from eulerlib.errors import InvalidArgumentError
 
 digits = {0: 0, 1: 3, 2: 3, 3: 5, 4: 4, 5: 4, 6: 3, 7: 5, 8: 5, 9: 4}
 tens = {2: 6, 3: 6, 4: 5, 5: 5, 6: 5, 7: 7, 8: 6, 9: 6}

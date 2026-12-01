@@ -1,8 +1,8 @@
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.errors import InvalidArgumentError
-from helpers.wordify import characters2, score
+from eulerlib.errors import InvalidArgumentError
+from eulerlib.numbers.wordify import characters2, score
 
 ONES = 'zero one two three four five six seven eight nine'.split()
 TEENS = 'ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()

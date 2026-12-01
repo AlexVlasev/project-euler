@@ -4,7 +4,7 @@ import math
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.iteration import (
+from eulerlib.iteration import (
     complement,
     differences,
     bisection,

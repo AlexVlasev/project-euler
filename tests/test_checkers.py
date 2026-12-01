@@ -3,8 +3,8 @@ from math import isqrt
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.checkers import icbrt, is_cube, is_palindrome, is_pandigital, is_square
-from helpers.errors import InvalidArgumentError
+from eulerlib.numbers.checkers import icbrt, is_cube, is_palindrome, is_pandigital, is_square
+from eulerlib.errors import InvalidArgumentError
 
 
 def reference_cube_root(n: int) -> int:

@@ -4,7 +4,7 @@ from functools import cache
 
 import numpy as np
 
-from helpers.errors import (
+from eulerlib.errors import (
     EmptyItemListError,
     InvalidArgumentError,
     InvalidItemSize,

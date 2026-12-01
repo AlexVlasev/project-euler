@@ -3,7 +3,7 @@ from itertools import product
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.utils import (
+from eulerlib.utils import (
     count_integer_relations,
     exp_by_squaring,
     pad_left,

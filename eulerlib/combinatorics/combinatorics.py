@@ -3,9 +3,9 @@ from decimal import Decimal
 from functools import cache
 from math import comb
 
-from helpers.digits import integer_digits
-from helpers.iteration import pad_list, product
-from helpers.modular import chinese_rem_coprime
+from eulerlib.numbers.digits import integer_digits
+from eulerlib.iteration import pad_list, product
+from eulerlib.number_theory.modular import chinese_rem_coprime
 
 
 def binomial(n: int, k: int) -> int:

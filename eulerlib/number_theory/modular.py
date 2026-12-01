@@ -1,9 +1,9 @@
 from math import gcd, lcm
 from functools import reduce
 
-from helpers.errors import InvalidArgumentError
-from helpers.factorization import factorize
-from helpers.iteration import product
+from eulerlib.errors import InvalidArgumentError
+from eulerlib.number_theory.factorization import factorize
+from eulerlib.iteration import product
 
 
 def divides(a: int, b: int) -> bool:

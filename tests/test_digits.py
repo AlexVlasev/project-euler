@@ -1,7 +1,7 @@
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.digits import (
+from eulerlib.numbers.digits import (
     from_digits,
     gen_palindromes,
     gen_palindromes_d,

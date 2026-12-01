@@ -1,8 +1,8 @@
-from helpers.errors import InvalidArgumentError
+from eulerlib.errors import InvalidArgumentError
 
 
 def checkCheckers():
-    from helpers.checkers import is_palindrome, is_pandigital
+    from eulerlib.numbers.checkers import is_palindrome, is_pandigital
 
     assert not is_palindrome(-121)
     assert is_palindrome('-1--1-')
@@ -19,7 +19,7 @@ def checkCheckers():
 
 
 def checkPythagoreanTriples():
-    from helpers.pythagorean_triples import PPTIterator
+    from eulerlib.geometry.pythagorean_triples import PPTIterator
 
     def condition(triple):
         c, _, _ = triple
@@ -37,8 +37,8 @@ def checkPythagoreanTriples():
 
 
 def checkNumberTheory():
-    from helpers.factorization import get_factorizations
-    from helpers.iteration import product
+    from eulerlib.number_theory.factorization import get_factorizations
+    from eulerlib.iteration import product
 
     factorizations = get_factorizations(1000)
     for n, factors in enumerate(factorizations):
@@ -48,7 +48,7 @@ def checkNumberTheory():
 
 
 def checkPartitionFunction():
-    from helpers.partitions import Partitions
+    from eulerlib.combinatorics.partitions import Partitions
 
     partitions_class = Partitions([1, 2], True)
     parts = partitions_class.partitions(5)

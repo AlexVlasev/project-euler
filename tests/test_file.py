@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from helpers.file import convert_file_to_matrix, file_lines, int_rows
+from eulerlib.file import convert_file_to_matrix, file_lines, int_rows
 
 DATA = Path(__file__).resolve().parent.parent / 'data'
 

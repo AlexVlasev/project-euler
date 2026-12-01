@@ -6,7 +6,7 @@ export PIPENV_VERBOSITY := -1
 
 JOBS ?= 1
 TIMEOUT ?= 120
-CODE := helpers runner tests
+CODE := eulerlib runner tests
 
 .DEFAULT_GOAL := help
 .PHONY: help test cov typecheck format format-check check run snapshot diff clean
@@ -17,13 +17,13 @@ help: ## List the commands
 test: ## Run the tests
 	pipenv run pytest tests
 
-cov: ## Run the tests with coverage of helpers
-	pipenv run pytest --cov=helpers --cov-report=term-missing tests
+cov: ## Run the tests with coverage of eulerlib
+	pipenv run pytest --cov=eulerlib --cov-report=term-missing tests
 
-typecheck: ## Type-check helpers, runner and tests
+typecheck: ## Type-check eulerlib, runner and tests
 	pipenv run pyright $(CODE)
 
-format: ## Format helpers, runner and tests with black
+format: ## Format eulerlib, runner and tests with black
 	pipenv run black $(CODE)
 
 format-check: ## Check formatting without changing files

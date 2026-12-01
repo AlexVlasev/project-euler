@@ -1,4 +1,4 @@
-from helpers.decorators import cached_with_stats, debug, debugattr, logged, timed
+from eulerlib.decorators import cached_with_stats, debug, debugattr, logged, timed
 
 
 class counting:

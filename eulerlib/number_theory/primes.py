@@ -3,7 +3,7 @@ from itertools import count
 from math import isqrt, sqrt
 from collections.abc import Generator, Sequence
 
-from helpers.iteration import product
+from eulerlib.iteration import product
 
 SMALL_P = {2, 3, 5, 7, 11, 13, 17, 19}
 

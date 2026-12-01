@@ -2,7 +2,7 @@ from math import inf
 
 from hypothesis import given, strategies as st
 
-from helpers.graph import dijkstra, min_dist, shortest_path
+from eulerlib.graph import dijkstra, min_dist, shortest_path
 
 
 def reference_distances(n: int, weights: dict[tuple[int, int], int], source: int) -> list[float]:

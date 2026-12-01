@@ -3,8 +3,8 @@ from itertools import islice
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.factorization import is_prime_trial
-from helpers.primes import (
+from eulerlib.number_theory.factorization import is_prime_trial
+from eulerlib.number_theory.primes import (
     fast_prime_pi,
     fast_sum_pi,
     is_prime,

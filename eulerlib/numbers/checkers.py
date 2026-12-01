@@ -1,6 +1,6 @@
 from math import isqrt
 
-from helpers.errors import InvalidArgumentError
+from eulerlib.errors import InvalidArgumentError
 
 
 def is_palindrome(obj: object) -> bool:

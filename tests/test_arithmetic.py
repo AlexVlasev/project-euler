@@ -3,8 +3,8 @@ from math import prod
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.arithmetic import build_factorizations, get_mobius
-from helpers.primes import primorial_prime, sieve_direct
+from eulerlib.number_theory.arithmetic import build_factorizations, get_mobius
+from eulerlib.number_theory.primes import primorial_prime, sieve_direct
 
 PRIMES = sieve_direct(2_000)
 

@@ -3,7 +3,7 @@ from math import gcd
 
 from hypothesis import given, strategies as st
 
-from helpers.cont_frac import (
+from eulerlib.number_theory.cont_frac import (
     cont_frac_coeffs,
     continued_fraction,
     convergents,

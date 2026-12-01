@@ -3,7 +3,7 @@ from math import isclose, sqrt
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.vector import Vector
+from eulerlib.geometry.vector import Vector
 
 ints = st.integers(min_value=-(10**6), max_value=10**6)
 triples = st.tuples(ints, ints, ints)

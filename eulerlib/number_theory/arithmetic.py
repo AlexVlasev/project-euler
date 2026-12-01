@@ -6,8 +6,8 @@ from collections.abc import Sequence
 
 from sortedcontainers.sortedlist import SortedList
 
-from helpers.factorization import FactorDict, factorize
-from helpers.iteration import product
+from eulerlib.number_theory.factorization import FactorDict, factorize
+from eulerlib.iteration import product
 from math import gcd
 
 

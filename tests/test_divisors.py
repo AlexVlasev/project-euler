@@ -3,7 +3,7 @@ from math import isclose, log
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.arithmetic import (
+from eulerlib.number_theory.arithmetic import (
     DivisorTable,
     div_pa,
     divisor_sigma,
@@ -11,7 +11,7 @@ from helpers.arithmetic import (
     num_divisors,
     sum_divisors,
 )
-from helpers.factorization import get_factorizations
+from eulerlib.number_theory.factorization import get_factorizations
 
 LIMIT = 2_000
 MOD = 1_000_000_007

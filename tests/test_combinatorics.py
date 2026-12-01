@@ -4,7 +4,7 @@ from math import comb, factorial, prod
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.combinatorics import (
+from eulerlib.combinatorics.combinatorics import (
     bin_mod_pqr,
     binomial,
     binomial_cached,

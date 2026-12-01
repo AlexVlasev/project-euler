@@ -2,8 +2,8 @@ import heapq as hq
 
 from typing import Callable
 
-from helpers.errors import InvalidArgumentError
-from helpers.arithmetic import coprimes
+from eulerlib.errors import InvalidArgumentError
+from eulerlib.number_theory.arithmetic import coprimes
 
 Triple = tuple[int, int, int]
 

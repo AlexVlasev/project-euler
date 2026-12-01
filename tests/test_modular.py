@@ -3,8 +3,8 @@ from math import gcd, prod
 import pytest
 from hypothesis import assume, given, strategies as st
 
-from helpers.errors import InvalidArgumentError
-from helpers.modular import (
+from eulerlib.errors import InvalidArgumentError
+from eulerlib.number_theory.modular import (
     chinese_rem_coprime,
     divides,
     gcd_extended,
@@ -14,7 +14,7 @@ from helpers.modular import (
     mult_order_1,
     primitive_root,
 )
-from helpers.primes import sieve_direct
+from eulerlib.number_theory.primes import sieve_direct
 
 PRIMES = sieve_direct(2_000)
 integers = st.integers(min_value=-1000, max_value=1000)

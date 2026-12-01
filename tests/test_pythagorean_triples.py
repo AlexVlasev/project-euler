@@ -2,8 +2,8 @@ from math import gcd, isqrt
 
 import pytest
 
-from helpers.errors import InvalidArgumentError
-from helpers.pythagorean_triples import PPTIterator, gen_ppts, gen_pts, get_triples
+from eulerlib.errors import InvalidArgumentError
+from eulerlib.geometry.pythagorean_triples import PPTIterator, gen_ppts, gen_pts, get_triples
 
 
 def reference_triples(limit: int) -> set[tuple[int, int, int]]:

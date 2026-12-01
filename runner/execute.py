@@ -13,11 +13,11 @@ from typing import TextIO
 
 import psutil
 
-from helpers.solution import RUNNER_ENV, RUNNER_PREFIX, RUNNER_TIMEOUT_ENV
+from eulerlib.solution import RUNNER_ENV, RUNNER_PREFIX, RUNNER_TIMEOUT_ENV
 
 ROOT = Path(__file__).resolve().parent.parent
 # Everything a solution file needs at run time, relative to the root it runs from
-RUNTIME_DIRS = ['helpers', 'solutions', 'data']
+RUNTIME_DIRS = ['eulerlib', 'solutions', 'data']
 POLL_SECONDS = 0.5
 GB = 1024**3
 
@@ -196,7 +196,9 @@ def run_file(problem: int, path: Path, limits: Limits, root: Path = ROOT) -> lis
     code = popen.returncode
     abnormal = None
     if watch.reason == 'timeout':
-        abnormal = RunResult(problem, rel, 0, 'timeout', detail=f'killed after {limits.stall:g}s without progress')
+        abnormal = RunResult(
+            problem, rel, 0, 'timeout', detail=f'killed after {limits.stall:g}s without progress'
+        )
     elif watch.reason == 'memory':
         abnormal = RunResult(problem, rel, 0, 'memory', detail=f'killed above {peak_mb:,} MB')
     elif code < 0:
@@ -205,7 +207,9 @@ def run_file(problem: int, path: Path, limits: Limits, root: Path = ROOT) -> lis
         abnormal = RunResult(problem, rel, 0, 'error', detail=_last_line(stderr))
     elif not results:
         # Files not yet using Solution: keep their last printed line for reference
-        abnormal = RunResult(problem, rel, 0, 'no-solution', detail=_last_line('\n'.join(plain_lines)))
+        abnormal = RunResult(
+            problem, rel, 0, 'no-solution', detail=_last_line('\n'.join(plain_lines))
+        )
 
     if abnormal:
         abnormal.run = len(results) + 1

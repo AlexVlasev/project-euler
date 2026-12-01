@@ -2,8 +2,8 @@ import itertools
 from math import isqrt
 from collections.abc import Iterable, Sequence
 
-from helpers.iteration import product
-from helpers.primes import sieve
+from eulerlib.iteration import product
+from eulerlib.number_theory.primes import sieve
 
 FactorDict = dict[int, int]
 

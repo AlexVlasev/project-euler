@@ -3,7 +3,7 @@ from math import gcd, isclose, log
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.arithmetic import (
+from eulerlib.number_theory.arithmetic import (
     Factorization,
     coprimes,
     euler_phi,
@@ -11,8 +11,8 @@ from helpers.arithmetic import (
     euler_phi_naive,
     log_euler_phi,
 )
-from helpers.factorization import factorize
-from helpers.primes import sieve_direct
+from eulerlib.number_theory.factorization import factorize
+from eulerlib.number_theory.primes import sieve_direct
 
 LIMIT = 2_000
 PRIMES = sieve_direct(LIMIT)

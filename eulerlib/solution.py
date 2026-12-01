@@ -5,7 +5,7 @@ import time
 import sys
 from typing import Callable
 
-from helpers.utils import two_decimals
+from eulerlib.utils import two_decimals
 
 # Set by the runner (see runner/execute.py); each run then also emits machine-readable lines
 RUNNER_ENV = 'EULER_RUNNER'

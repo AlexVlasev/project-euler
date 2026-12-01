@@ -3,8 +3,8 @@ from math import isclose, log, prod
 import pytest
 from hypothesis import given, strategies as st
 
-from helpers.arithmetic import Factorization, build_factorizations
-from helpers.factorization import (
+from eulerlib.number_theory.arithmetic import Factorization, build_factorizations
+from eulerlib.number_theory.factorization import (
     combine_factorizations,
     div_power,
     factorize,
@@ -16,7 +16,7 @@ from helpers.factorization import (
     power_in_factorial,
     radical,
 )
-from helpers.primes import sieve_direct
+from eulerlib.number_theory.primes import sieve_direct
 
 LIMIT = 5_000
 PRIMES = sieve_direct(LIMIT)

@@ -4,8 +4,8 @@ from itertools import combinations
 import pytest
 from hypothesis import given, strategies as st
 
-import helpers.partitions as pt
-from helpers.partitions import (
+import eulerlib.combinatorics.partitions as pt
+from eulerlib.combinatorics.partitions import (
     Partitions,
     PartitionsFromList,
     count_partitions,

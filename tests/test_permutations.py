@@ -3,7 +3,11 @@ from itertools import permutations
 
 from hypothesis import given, strategies as st
 
-from helpers.permutations import get_permutations, get_unique_perms, permutations_basic
+from eulerlib.combinatorics.permutations import (
+    get_permutations,
+    get_unique_perms,
+    permutations_basic,
+)
 
 small_lists = st.lists(st.integers(min_value=0, max_value=3), min_size=1, max_size=6)
 
