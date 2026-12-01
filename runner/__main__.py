@@ -28,7 +28,7 @@ from runner.execute import (
     run_file,
 )
 from runner.snapshot import RUNS, diff, project_version, snapshot_path, write_csv
-from table import Table
+from tools.table import Table
 
 DISPLAY_WIDTH = 50
 
@@ -121,25 +121,48 @@ def run_diff(args: argparse.Namespace) -> int:
     return 0
 
 
-def main() -> int:
-    if sys.argv[1:2] == ['diff']:
-        parser = argparse.ArgumentParser(prog='python -m runner diff')
-        parser.add_argument('old', help='snapshot version, e.g. 0.1.0')
-        parser.add_argument('new')
-        return run_diff(parser.parse_args(sys.argv[2:]))
-
-    parser = argparse.ArgumentParser(
-        prog='python -m runner', description=__doc__, formatter_class=argparse.RawTextHelpFormatter
-    )
+def add_selection_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument('ids', nargs='*', type=int, help='problem IDs')
     parser.add_argument('--range', help='inclusive ID range, e.g. 1-100')
     parser.add_argument('--folder', help='hundreds folder, e.g. PE_0100s')
     parser.add_argument('--all', action='store_true')
+
+
+def add_limit_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument('--jobs', type=int, default=1, help='files run in parallel (default 1)')
     parser.add_argument(
         '--timeout', type=float, default=120, help='seconds per Solution.run() (default 120)'
     )
     parser.add_argument('--mem', type=float, default=10, help='GB per file (default 10)')
+
+
+def add_diff_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument('old', help='snapshot version, e.g. 0.1.0')
+    parser.add_argument('new')
+
+
+def check_selection(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
+    if not (args.ids or args.range or args.folder or args.all):
+        parser.error('give problem IDs, --range, --folder or --all')
+
+
+def start(args: argparse.Namespace) -> int:
+    # Turn a plain kill into an exception, so running solutions get cleaned up too
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
+    return run(args)
+
+
+def main() -> int:
+    if sys.argv[1:2] == ['diff']:
+        parser = argparse.ArgumentParser(prog='python -m runner diff')
+        add_diff_arguments(parser)
+        return run_diff(parser.parse_args(sys.argv[2:]))
+
+    parser = argparse.ArgumentParser(
+        prog='python -m runner', description=__doc__, formatter_class=argparse.RawTextHelpFormatter
+    )
+    add_selection_arguments(parser)
+    add_limit_arguments(parser)
     parser.add_argument(
         '--snapshot', action='store_true', help='save as the current version (implies --freeze)'
     )
@@ -148,11 +171,8 @@ def main() -> int:
         '--freeze', action='store_true', help='run from a copy, so edits made meanwhile are ignored'
     )
     args = parser.parse_args()
-    if not (args.ids or args.range or args.folder or args.all):
-        parser.error('give problem IDs, --range, --folder or --all')
-    # Turn a plain kill into an exception, so running solutions get cleaned up too
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
-    return run(args)
+    check_selection(parser, args)
+    return start(args)
 
 
 if __name__ == '__main__':

@@ -6,7 +6,7 @@ export PIPENV_VERBOSITY := -1
 
 JOBS ?= 1
 TIMEOUT ?= 120
-CODE := eulerlib runner tests
+CODE := eulerlib runner tools tests cli.py
 
 .DEFAULT_GOAL := help
 .PHONY: help test cov typecheck format format-check check run snapshot diff clean
@@ -20,10 +20,10 @@ test: ## Run the tests
 cov: ## Run the tests with coverage of eulerlib
 	pipenv run pytest --cov=eulerlib --cov-report=term-missing tests
 
-typecheck: ## Type-check eulerlib, runner and tests
+typecheck: ## Type-check eulerlib, runner, tools and tests
 	pipenv run pyright $(CODE)
 
-format: ## Format eulerlib, runner and tests with black
+format: ## Format eulerlib, runner, tools and tests with black
 	pipenv run black $(CODE)
 
 format-check: ## Check formatting without changing files
@@ -32,14 +32,14 @@ format-check: ## Check formatting without changing files
 check: format-check typecheck test ## Formatting, types and tests
 
 run: ## Run problems: P="1 76", R=1-100, F=PE_0100s or ALL=1
-	$(PY) -m runner $(P) $(if $(R),--range $(R)) $(if $(F),--folder $(F)) $(if $(ALL),--all) \
+	$(PY) cli.py run $(P) $(if $(R),--range $(R)) $(if $(F),--folder $(F)) $(if $(ALL),--all) \
 		--jobs $(JOBS) --timeout $(TIMEOUT)
 
 snapshot: ## Run everything and save it under the version in pyproject.toml
-	$(PY) -m runner --all --snapshot --jobs $(JOBS) --timeout $(TIMEOUT)
+	$(PY) cli.py snapshot --jobs $(JOBS) --timeout $(TIMEOUT)
 
 diff: ## Compare two snapshots: OLD=0.1.0 NEW=0.2.0
-	$(PY) -m runner diff $(OLD) $(NEW)
+	$(PY) cli.py diff $(OLD) $(NEW)
 
 clean: ## Remove Python and pytest caches
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +
