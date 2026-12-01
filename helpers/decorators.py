@@ -20,9 +20,6 @@ def timed(func: Callable) -> Callable:
     return timed_func
 
 
-# UNUSED: not imported by any solution; kept for reference.
-
-
 def cached_with_stats(stats_obj: dict) -> Callable:
     def cached(func: Callable):
         cache = dict()
@@ -39,6 +36,9 @@ def cached_with_stats(stats_obj: dict) -> Callable:
         return cached_function
 
     return cached
+
+
+# UNUSED: not imported by any solution; kept for reference.
 
 
 def logged(func: Callable) -> Callable:

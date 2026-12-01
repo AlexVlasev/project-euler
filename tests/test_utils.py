@@ -5,7 +5,6 @@ from hypothesis import given, strategies as st
 
 from helpers.utils import (
     count_integer_relations,
-    dict_max,
     exp_by_squaring,
     pad_left,
     two_decimals,
@@ -31,10 +30,6 @@ def test_pad_left(s, length):
 
 
 # Unused, kept for reference
-
-
-def test_dict_max():
-    assert dict_max({'a': 3, 'b': -1, 'c': 7}) == 7
 
 
 @given(st.integers(-20, 20), st.integers(0, 64))

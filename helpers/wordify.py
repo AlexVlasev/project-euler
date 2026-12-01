@@ -1,73 +1,41 @@
+from string import ascii_lowercase
+
+from helpers.errors import InvalidArgumentError
+
 digits = {0: 0, 1: 3, 2: 3, 3: 5, 4: 4, 5: 4, 6: 3, 7: 5, 8: 5, 9: 4}
 tens = {2: 6, 3: 6, 4: 5, 5: 5, 6: 5, 7: 7, 8: 6, 9: 6}
 teens = {10: 3, 11: 6, 12: 6, 13: 8, 14: 8, 15: 7, 16: 7, 17: 9, 18: 8, 19: 8}
 
 
-def characters(n):
-    if n == 100:
-        return 10
-    elif n == 1000:
-        return 11
-    elif n > 1000:
-        print("nope")
-        return 0
-    elif 0 <= n < 1000:
-        if n < 10:
-            return digits[n]
-        elif 10 <= n < 20:
-            return teens[n]
-        elif 20 <= n < 100:
-            r = n % 10
-            return tens[(n - r) / 10] + characters(r)
-        elif 100 < n < 1000:
-            r = n % 100
-            return characters((n - r) / 100) + 7 + 3 + characters(r)
-        else:
-            print(n, "blahashdah")
-    else:
-        print("error")
-        return -1
+def characters2(n: int) -> int:
+    """
+    Number of letters in n written out in British English, with "and",
+    e.g. 342 is "three hundred and forty-two". Supports 0 <= n < 10000.
+    """
+    if not 0 <= n < 10000:
+        raise InvalidArgumentError(f'Only 0 <= n < 10000 is supported. {n} provided.')
 
-
-def characters2(n):
-    if n == 1000:
-        return 3 + 8  # one thousand
-    elif n > 1000:
+    if n >= 1000:
         r = n % 1000
-        chars = digits[(n - r) / 1000] + 8
-        if r <= 100:
-            chars += 3 + characters2(r)
-        elif r > 100:
+        chars = digits[n // 1000] + 8  # x thousand
+        if 0 < r < 100:
+            chars += 3 + characters2(r)  # and ...
+        elif r >= 100:
             chars += characters2(r)
-        else:
-            print("good bye", n)
         return chars
-    elif n < 1000:
-        if n == 100:
-            return 3 + 7  # one hundred
-        elif n > 100:
-            r = n % 100
-            if r == 0:
-                return digits[(n - r) / 100] + 7
-            else:
-                return digits[(n - r) / 100] + 7 + 3 + characters2(r)
-        elif 20 <= n < 100:
-            r = n % 10
-            return tens[(n - r) / 10] + digits[r]
-        elif 10 <= n < 20:
-            return teens[n]
-        elif 0 < n < 10:
-            return digits[n]
-        elif n == 0:
-            return 0
-        else:
-            print("so many elifs", n)
-    else:
-        print("big elif", n)
+    elif n >= 100:
+        r = n % 100
+        if r == 0:
+            return digits[n // 100] + 7  # x hundred
+        return digits[n // 100] + 7 + 3 + characters2(r)  # x hundred and ...
+    elif n >= 20:
+        return tens[n // 10] + digits[n % 10]
+    elif n >= 10:
+        return teens[n]
+    return digits[n]
 
 
-letters = "a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z".split(',')
-scoring = {x: letters.index(x) + 1 for x in letters}
+scoring = {letter: index for index, letter in enumerate(ascii_lowercase, start=1)}
 
 
 def score(string):
@@ -75,10 +43,3 @@ def score(string):
     for s in string:
         total += scoring[s]
     return total
-
-
-if __name__ == '__main__':
-    print(characters(342))
-    print(characters(115))
-    print(characters2(342))
-    print(characters2(115))

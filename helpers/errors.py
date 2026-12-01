@@ -1,18 +1,18 @@
-class InvalidArgumentError(Exception):
+class InvalidArgumentError(ValueError):
     pass
 
 
-class EmptyItemListError(Exception):
+class EmptyItemListError(ValueError):
     pass
 
 
-class SizeFunctionNotCallableError(Exception):
+class SizeFunctionNotCallableError(TypeError):
     pass
 
 
-class ReductionFunctionNotCallableError(Exception):
+class ReductionFunctionNotCallableError(TypeError):
     pass
 
 
-class InvalidItemSize(Exception):
+class InvalidItemSize(ValueError):
     pass

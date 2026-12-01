@@ -1,6 +1,3 @@
-from helpers.constants import billion
-
-
 def two_decimals(number: int | float) -> float:
     return int(100 * number) / 100
 
@@ -32,15 +29,6 @@ def count_integer_relations(N: int, *args: int) -> int:
 # UNUSED: not imported by any solution; kept for reference.
 # Move a function above this line when a solution starts using it.
 # ============================================================================
-
-
-def dict_max(dic: dict) -> int | float:
-    m = -billion * billion
-    for key in dic:
-        entry = dic[key]
-        if entry > m:
-            m = entry
-    return m
 
 
 def exp_by_squaring(x, exp, times=0):

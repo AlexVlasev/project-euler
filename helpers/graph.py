@@ -1,10 +1,55 @@
-from collections.abc import Iterable, Sequence, Mapping
+import heapq as hq
+from collections.abc import Hashable, Iterable, Mapping
+from itertools import count
+from math import inf
 
-from helpers.constants import billion
 
-Vertices = Iterable[object]
-Edges = Sequence[Iterable[object]]
-Weight = Mapping[tuple[object, object], int | float]
+def shortest_path[V: Hashable](
+    source: V,
+    vertices: Iterable[V],
+    edges: Mapping[V, Iterable[V]],
+    weights: Mapping[tuple[V, V], float],
+) -> tuple[dict[V, float], dict[V, V | None]]:
+    """
+    Dijkstra's algorithm with a heap. edges maps each vertex to its neighbors and
+    weights maps each edge (u, v) to its weight. Unreachable vertices get distance inf.
+    """
+    dist: dict[V, float] = {v: inf for v in vertices}
+    prev: dict[V, V | None] = {v: None for v in dist}
+    dist[source] = 0
+
+    # The counter breaks ties, so vertices never need to be comparable
+    tie = count()
+    heap: list[tuple[float, int, V]] = [(0, next(tie), source)]
+    done = set()
+    while heap:
+        d, _, u = hq.heappop(heap)
+        if u in done:
+            continue
+        done.add(u)
+        for v in edges.get(u, ()):
+            if v not in dist or v in done:
+                continue
+            alt = d + weights[(u, v)]
+            if alt < dist[v]:
+                dist[v] = alt
+                prev[v] = u
+                hq.heappush(heap, (alt, next(tie), v))
+    return dist, prev
+
+
+def dijkstra(s: int, V: Iterable[int], E: Mapping[tuple[int, int], float]) -> list[float]:
+    """Distances from s, as a list indexed by vertex. E maps each edge (u, v) to its weight."""
+    vertices = list(V)
+    adjacency: dict[int, list[int]] = {v: [] for v in vertices}
+    for u, v in E:
+        if u in adjacency:
+            adjacency[u].append(v)
+    dist, _ = shortest_path(s, vertices, adjacency, E)
+    return [dist[v] for v in vertices]
+
+
+# UNUSED: not imported by any solution; kept for reference.
 
 
 def min_dist(queue, dist, big_num):
@@ -15,55 +60,4 @@ def min_dist(queue, dist, big_num):
         if dist[v] <= best:
             best = dist[v]
             ind = v
-        # print("index is {}".format(ind))
-    # print("best is {} for {}, index {}".format(best, dist, ind))
     return ind
-
-
-def shortest_path(source: object, V: Vertices, E: Edges, W: Weight):
-    dist = dict()
-    prev = dict()
-    queue = []
-
-    for v in V:
-        dist[v] = 0 if v == source else billion
-        prev[v] = None
-        queue.append(v)
-
-    while queue:
-        queue.sort(key=lambda x: dist[x])
-        u = queue.pop(0)
-        for v in E[u]:
-            if v not in queue:
-                continue
-            alt = dist[u] + W[(u, v)]
-            if alt < dist[v]:
-                dist[v] = alt
-                prev[v] = u
-    return dist, prev
-
-
-def neighbors(u, V, E):
-    hood = []
-    for v in V:
-        if (u, v) in E:
-            hood.append(u)
-    return hood
-
-
-def dijkstra(s, V, E, big_num: int = billion):
-    dist = [big_num for _ in V]
-    dist[s] = 0
-    visited = []
-    queue = [v for v in V]
-    adjacency = [[u for u in V if (v, u) in E] for v in V]
-    while len(queue) != 0:
-        u = min_dist(queue, dist, big_num)
-        # print(u, visited, queue, adjacency[u])
-        visited.append(u)
-        queue.remove(u)
-        for v in adjacency[u]:
-            d = dist[u] + E[(u, v)]
-            if dist[v] > d:
-                dist[v] = d
-    return dist
