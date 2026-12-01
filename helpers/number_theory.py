@@ -617,27 +617,27 @@ def factor_trial2(n: int, gen_primes: bool = True, prime_list: list[int] = []) -
         return simple_fact(n, 5, gen_primes, prime_list)
     elif n % 7 == 0:
         return simple_fact(n, 7, gen_primes, prime_list)
+
+    factorization = []
+    root = int(np.sqrt(n))
+    if gen_primes:
+        primes = sieve_direct(root + 1)
     else:
-        factorization = []
-        root = int(np.sqrt(n))
-        if gen_primes:
-            primes = sieve_direct(root + 1)
-        else:
-            primes = prime_list
-        index = 0
-        p = 1
-        while n > 1 and p <= root and index < len(primes):
-            p = primes[index]
-            if n % p == 0:
-                power = div_power(n, p)
-                factorization.append((p, power))
-                n //= p**power
-            index += 1
-        if n > 1 and len(factorization) == 0:
-            factorization = [(n, 1)]
-        elif n > 1 and len(factorization) > 0:
-            factorization.append((n, 1))
-        return factorization
+        primes = prime_list
+    index = 0
+    p = 1
+    while n > 1 and p <= root and index < len(primes):
+        p = primes[index]
+        if n % p == 0:
+            power = div_power(n, p)
+            factorization.append((p, power))
+            n //= p**power
+        index += 1
+    if n > 1 and len(factorization) == 0:
+        factorization = [(n, 1)]
+    elif n > 1 and len(factorization) > 0:
+        factorization.append((n, 1))
+    return factorization
 
 
 def combine_factorizations(fact1: list, fact2: list) -> list[tuple[int, int]]:

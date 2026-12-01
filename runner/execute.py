@@ -9,10 +9,11 @@ import tempfile
 import time
 from dataclasses import dataclass, field, fields
 from pathlib import Path
+from typing import TextIO
 
 import psutil
 
-from helpers.solution import RUNNER_ENV, RUNNER_PREFIX
+from helpers.solution import RUNNER_ENV, RUNNER_PREFIX, RUNNER_TIMEOUT_ENV
 
 ROOT = Path(__file__).resolve().parent.parent
 # Everything a solution file needs at run time, relative to the root it runs from
@@ -48,8 +49,14 @@ class RunResult:
 
 @dataclass
 class Limits:
-    timeout: float = 60.0
-    mem_bytes: int = 10 * GB
+    timeout: float = 60.0  # per Solution.run(), enforced inside the solution process
+    mem_bytes: int = 10 * GB  # per file
+    # Extra time before the runner kills a file making no progress, e.g. stuck in a C call
+    grace: float = 10.0
+
+    @property
+    def stall(self) -> float:
+        return self.timeout + self.grace
 
 
 @dataclass
@@ -94,18 +101,24 @@ def _kill_group(popen: subprocess.Popen) -> None:
         pass
 
 
-def _watch(popen: subprocess.Popen, limits: Limits) -> _Watch:
+def _watch(popen: subprocess.Popen, limits: Limits, output: TextIO) -> _Watch:
+    """Kill the process above the memory limit, or when no run starts or ends for too long."""
     watch = _Watch()
-    start = time.monotonic()
+    last_progress = time.monotonic()
+    tail = ''  # end of the previous read, in case a runner line was split across reads
     proc = psutil.Process(popen.pid)
     while popen.poll() is None:
         try:
             watch.peak = max(watch.peak, _tree_rss(proc))
         except psutil.NoSuchProcess:
             break
+        chunk = tail + output.read()
+        if RUNNER_PREFIX in chunk:
+            last_progress = time.monotonic()
+        tail = chunk[-len(RUNNER_PREFIX) :]
         if watch.peak > limits.mem_bytes:
             watch.reason = 'memory'
-        elif time.monotonic() - start > limits.timeout:
+        elif time.monotonic() - last_progress > limits.stall:
             watch.reason = 'timeout'
         if watch.reason:
             _kill_group(popen)
@@ -121,10 +134,21 @@ def _last_line(text: str) -> str:
 
 
 def run_file(problem: int, path: Path, limits: Limits, root: Path = ROOT) -> list[RunResult]:
-    env = {**os.environ, RUNNER_ENV: '1', 'PYTHONPATH': str(root), 'PYTHONUNBUFFERED': '1'}
+    env = {
+        **os.environ,
+        RUNNER_ENV: '1',
+        RUNNER_TIMEOUT_ENV: str(limits.timeout),
+        'PYTHONPATH': str(root),
+        'PYTHONUNBUFFERED': '1',
+    }
     rel = str(path.relative_to(root))
-    # Temp files instead of pipes so chatty solutions can't block on a full pipe buffer
-    with tempfile.TemporaryFile('w+') as out, tempfile.TemporaryFile('w+') as err:
+    # Temp files instead of pipes so chatty solutions can't block on a full pipe buffer.
+    # The watchdog reads stdout through its own handle, so it doesn't move the child's offset.
+    with (
+        tempfile.NamedTemporaryFile('w+') as out,
+        tempfile.TemporaryFile('w+') as err,
+        open(out.name) as progress,
+    ):
         start = time.monotonic()
         popen = subprocess.Popen(
             [sys.executable, str(path)],
@@ -137,7 +161,7 @@ def run_file(problem: int, path: Path, limits: Limits, root: Path = ROOT) -> lis
         )
         _active.add(popen)
         try:
-            watch = _watch(popen, limits)
+            watch = _watch(popen, limits, progress)
         finally:
             _active.discard(popen)
         wall = time.monotonic() - start
@@ -151,6 +175,8 @@ def run_file(problem: int, path: Path, limits: Limits, root: Path = ROOT) -> lis
     for line in stdout.splitlines():
         if line.startswith(RUNNER_PREFIX):
             data = json.loads(line[len(RUNNER_PREFIX) :])
+            if data.get('event') == 'start':
+                continue
             results.append(
                 RunResult(
                     problem,
@@ -169,7 +195,7 @@ def run_file(problem: int, path: Path, limits: Limits, root: Path = ROOT) -> lis
     code = popen.returncode
     abnormal = None
     if watch.reason == 'timeout':
-        abnormal = RunResult(problem, rel, 0, 'timeout', detail=f'killed after {limits.timeout:g}s')
+        abnormal = RunResult(problem, rel, 0, 'timeout', detail=f'killed after {limits.stall:g}s without progress')
     elif watch.reason == 'memory':
         abnormal = RunResult(problem, rel, 0, 'memory', detail=f'killed above {peak_mb:,} MB')
     elif code < 0:

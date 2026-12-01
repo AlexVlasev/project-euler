@@ -136,7 +136,7 @@ def main() -> int:
     parser.add_argument('--folder', help='hundreds folder, e.g. PE_0100s')
     parser.add_argument('--all', action='store_true')
     parser.add_argument('--jobs', type=int, default=1, help='files run in parallel (default 1)')
-    parser.add_argument('--timeout', type=float, default=60, help='seconds per file (default 60)')
+    parser.add_argument('--timeout', type=float, default=60, help='seconds per Solution.run() (default 60)')
     parser.add_argument('--mem', type=float, default=10, help='GB per file (default 10)')
     parser.add_argument(
         '--snapshot', action='store_true', help='save as the current version (implies --freeze)'
