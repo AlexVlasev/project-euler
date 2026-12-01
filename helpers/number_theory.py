@@ -337,7 +337,10 @@ class FactorizationWithList:
 
     def sum_divisors(self, mod: int | None = None) -> int:
         element = self.__choose_sod_function(mod)
-        generator = (element(prime, power, modNumber=mod) for prime, power in zip(self.prime_numbers, self.powers))
+        generator = (
+            element(prime, power, modNumber=mod)
+            for prime, power in zip(self.prime_numbers, self.powers)
+        )
         result = product(generator, mod)
         return _mod(result, mod)
 
@@ -562,32 +565,22 @@ def factor_trial(number: int, primes: list[int]) -> FactorDict:
     return factors
 
 
-def sieve_direct(n: int, func: Callable | None = None):
+def sieve_direct(n: int) -> list[int]:
+    if n < 2:
+        return []
+    if n == 2:
+        return [2]
+
     candidates = [True for _ in range(0, n + 1)]
-    i = 2
-    while i <= sqrt(n):
-        if candidates[i]:
-            j = i**2
-            while j <= n:
-                candidates[j] = False
-                j += i
-        i += 1
-    _primes = [k for k in range(0, n + 1) if candidates[k]]
-    if func is None:
-        return _primes[2:]
-    else:
-        return func(_primes[2:])
+    if n > 2:
+        candidates[1] = False
 
-
-def sieve_direct2(n: int) -> list[int]:
-    np1 = n + 1
-    s = list(range(np1))
-    s[1] = 0
-    sqrtn = int(round(n**0.5))
+    sqrtn = isqrt(n)
     for i in range(2, sqrtn + 1):
-        if s[i]:
-            s[i * i : np1 : i] = [0] * len(range(i * i, np1, i))
-    return list(filter(None, s))
+        if candidates[i]:
+            candidates[i * i : n + 1 : i] = [False] * len(range(i * i, n + 1, i))
+
+    return [k for k in range(2, n + 1) if candidates[k]]
 
 
 def coprimes(number: int, cutoff: int = 0) -> list[int]:
@@ -659,7 +652,7 @@ def simple_fact(n: int, p: int, gen_primes: bool = True, prime_list: list[int] =
 
 
 def is_prime_trial(p):
-    if p == 1:
+    if p <= 1:
         return False
     elif p > 1:
         factorization = factor_trial2(p)
@@ -787,60 +780,6 @@ def gcd_extended(a: int, b: int, output: str = "all"):
         return old_s, old_t, t, s, old_r
 
 
-def prime_pi(number) -> int:
-    index = 4
-    count = 0
-    while index <= number:
-        count += factorial(index - 2, mod=index)
-        index += 1
-    return count
-
-
-def prime_pi2(n: int) -> int:
-    index = 4
-    count = 0
-    factor = 1
-    while index <= n:
-        factor *= index - 2
-        count += factor % index
-        index += 1
-    return count
-
-
-def fast_sum_pi(n):
-    r = int(n**0.5)
-    assert r * r <= n < (r + 1) * (r + 1)
-    V = [n // i for i in range(1, r + 1)]
-    V += list(range(V[-1] - 1, 0, -1))
-    S = {i: i * (i + 1) // 2 - 1 for i in V}
-    for p in range(2, r + 1):
-        if S[p] > S[p - 1]:  # p is prime
-            sp = S[p - 1]
-            p2 = p * p
-            for v in V:
-                if v < p2:
-                    break
-                S[v] -= p * (S[v // p] - sp)
-    return S[n]
-
-
-def fast_prime_pi(n):
-    r = int(n**0.5)
-    assert r * r <= n < (r + 1) * (r + 1)
-    V = [n // i for i in range(1, r + 1)]
-    V += list(range(V[-1] - 1, 0, -1))
-    S = {i: i * (i + 1) // 2 - 1 for i in V}
-    for p in range(2, r + 1):
-        if S[p] > S[p - 1]:  # p is prime
-            sp = S[p - 1]
-            p2 = p * p
-            for v in V:
-                if v < p2:
-                    break
-                S[v] -= p * (S[v // p] - sp)
-    return S[n]
-
-
 def chinese_rem_coprime(pairs: list):
     # Assumes coprime mods!
     N = product([p for p, _ in pairs])
@@ -907,3 +846,62 @@ def primitive_root(prime: int, gen_primes: bool = True, prime_list: list[int] = 
 #     else:
 #         factor m as m = p1**a1...pn**an
 #         return lcm(p1**(e1-1)*pi(p1)...)
+
+
+# ============================================================================
+# UNUSED: not imported by any solution; kept for reference.
+# Move a function above this line when a solution starts using it.
+# ============================================================================
+
+# Prime counting
+
+
+def prime_pi2(n: int) -> int:
+    if n < 2:
+        return 0
+    if n == 2:
+        return 1
+    if n == 3:
+        return 2
+    index = 4
+    count = 0
+    factor = 1
+    while index <= n:
+        factor *= index - 2
+        count += factor % index
+        index += 1
+    return count
+
+
+def fast_sum_pi(n):
+    r = int(n**0.5)
+    assert r * r <= n < (r + 1) * (r + 1)
+    V = [n // i for i in range(1, r + 1)]
+    V += list(range(V[-1] - 1, 0, -1))
+    S = {i: i * (i + 1) // 2 - 1 for i in V}
+    for p in range(2, r + 1):
+        if S[p] > S[p - 1]:  # p is prime
+            sp = S[p - 1]
+            p2 = p * p
+            for v in V:
+                if v < p2:
+                    break
+                S[v] -= p * (S[v // p] - sp)
+    return S[n]
+
+
+def fast_prime_pi(n):
+    r = int(n**0.5)
+    assert r * r <= n < (r + 1) * (r + 1)
+    V = [n // i for i in range(1, r + 1)]
+    V += list(range(V[-1] - 1, 0, -1))
+    S = {i: i * (i + 1) // 2 - 1 for i in V}
+    for p in range(2, r + 1):
+        if S[p] > S[p - 1]:  # p is prime
+            sp = S[p - 1]
+            p2 = p * p
+            for v in V:
+                if v < p2:
+                    break
+                S[v] -= p * (S[v // p] - sp)
+    return S[n]
