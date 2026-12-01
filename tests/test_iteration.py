@@ -89,7 +89,9 @@ def test_pad_list(values, length):
 
 
 def test_sum_aitken_finds_fixed_point_of_cosine():
-    assert abs(sum_aitken(math.cos) - 0.7390851332151607) < 1e-9
+    fixed_point = sum_aitken(math.cos)
+    assert fixed_point is not None
+    assert abs(fixed_point - 0.7390851332151607) < 1e-9
 
 
 def test_sum_aitken_when_first_step_is_exact():

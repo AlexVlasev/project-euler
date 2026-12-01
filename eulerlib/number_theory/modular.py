@@ -126,5 +126,5 @@ def gcd_extended(a: int, b: int, output: str = "all"):
 
 def chinese_rem_coprime(pairs: list):
     # Assumes coprime mods!
-    N = product([p for p, _ in pairs])
+    N = product([q for _, q in pairs])
     return sum(p * (N // q) * mod_inverse(N // q, q) for p, q in pairs) % N

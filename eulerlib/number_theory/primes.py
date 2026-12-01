@@ -36,7 +36,9 @@ def postponed_sieve(skip2: bool = False, cutoff: int = 0) -> Generator[int]:
             if m not in sieve:  # no duplicates
                 break
 
-        sieve[m] = s  # original test entry: ideone.com/WFv4f
+        # original test entry: ideone.com/WFv4f
+        # s is an endless count, so the loop above always sets m
+        sieve[m] = s  # pyright: ignore[reportPossiblyUnboundVariable]
 
 
 def sieve(limit: int | None = None) -> Generator[int]:

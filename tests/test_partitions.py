@@ -109,17 +109,12 @@ def test_count_partitions_edge_cases(target, elements):
     assert count_partitions(target, elements) == reference_multiset_count(target, elements)
 
 
-@pytest.mark.xfail(
-    reason='skipping duplicates drops only one extra copy, so 3+ equal elements overcount',
-    strict=True,
-)
 @given(st.integers(0, 25), st.lists(st.integers(1, 9), max_size=7))
 def test_count_partitions(target, elements):
     elements = tuple(sorted(elements, reverse=True))
     assert count_partitions(target, elements) == reference_multiset_count(target, elements)
 
 
-@pytest.mark.xfail(reason='same IndexError; target 0 gives set() instead of {()}', strict=True)
 @given(st.integers(0, 25), st.lists(st.integers(1, 9), max_size=7))
 def test_get_partition_tuples_cached(target, elements):
     elements = tuple(sorted(elements, reverse=True))
@@ -127,7 +122,6 @@ def test_get_partition_tuples_cached(target, elements):
     assert len(found) == reference_multiset_count(target, elements)
 
 
-@pytest.mark.xfail(reason='reaching the target with one element left counts 0', strict=True)
 @given(st.integers(1, 40), st.lists(st.integers(1, 12), min_size=1, max_size=7, unique=True))
 def test_partitions_partial_cached(target, elements):
     # Subsets of distinct elements that sum to target, with PARTIALS[e] = sum of e and what follows

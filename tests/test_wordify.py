@@ -67,6 +67,15 @@ def test_score_examples():
     assert score('') == 0
 
 
-@pytest.mark.xfail(reason='score only accepts lowercase letters', strict=True)
 def test_score_uppercase():
     assert score('SKY') == 55
+
+
+def test_score_mixed_case():
+    assert score('Colin') == score('COLIN') == 53
+
+
+@pytest.mark.parametrize('value', [None, 53, ['a', 'b']])
+def test_score_not_a_string(value):
+    with pytest.raises(InvalidArgumentError):
+        score(value)

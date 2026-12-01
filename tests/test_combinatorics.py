@@ -87,7 +87,6 @@ def test_binomial_mod_from_digits_k_above_n(n, k, p):
     assert binomial_mod_from_digits(n, k, p) == 0
 
 
-@pytest.mark.xfail(reason='chinese_rem_coprime multiplies the residues', strict=True)
 @given(st.data())
 def test_bin_mod_pqr(data):
     p, q, r = 3, 5, 7

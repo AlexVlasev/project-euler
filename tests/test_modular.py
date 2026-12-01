@@ -36,14 +36,15 @@ def test_divides(a, b):
 @given(integers, integers)
 def test_gcd_extended(a, b):
     assume((a, b) != (0, 0))
-    s, t, _, _, g = gcd_extended(a, b)
+    result = gcd_extended(a, b)
+    assert isinstance(result, tuple) and len(result) == 5
+    s, t, _, _, g = result
     assert abs(g) == gcd(a, b)
     assert a * s + b * t == g
     assert gcd_extended(a, b, output='coeffs') == (s, t)
     assert gcd_extended(a, b, output='gcd') == g
 
 
-@pytest.mark.xfail(reason='N multiplies the residues instead of the moduli', strict=True)
 @given(st.lists(st.sampled_from(PRIMES[:30]), min_size=1, max_size=4, unique=True), st.data())
 def test_chinese_rem_coprime(moduli, data):
     residues = [data.draw(st.integers(min_value=0, max_value=q - 1)) for q in moduli]
@@ -55,6 +56,7 @@ def test_chinese_rem_coprime(moduli, data):
 @pytest.mark.parametrize('p', PRIMES[:100])
 def test_primitive_root_is_the_smallest(p):
     g = primitive_root(p)
+    assert g is not None
     assert multiplicative_order(g, p) == p - 1
     assert all(multiplicative_order(x, p) < p - 1 for x in range(1, g))
 
@@ -68,7 +70,8 @@ def test_primitive_root_with_prime_list(p):
     'n, fundamental', [(2, (3, 2)), (3, (2, 1)), (7, (8, 3)), (61, (1766319049, 226153980))]
 )
 def test_gen_pell_solutions(n, fundamental):
-    solutions = gen_pell_solutions(*fundamental, n, 10)
+    x1, y1 = fundamental
+    solutions = gen_pell_solutions(x1, y1, n, 10)
     assert len(solutions) == 11
     assert all(x * x - n * y * y == 1 for x, y in solutions)
     assert solutions == sorted(solutions)

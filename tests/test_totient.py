@@ -74,7 +74,6 @@ def test_euler_phi2(n):
     assert isclose(euler_phi2(n), reference_phi(n), rel_tol=1e-12)
 
 
-@pytest.mark.xfail(reason='coprimes(n) lists k < n, so n = 1 gives 0', strict=True)
 @given(numbers)
 def test_euler_phi_naive(n):
     assert euler_phi_naive(n) == reference_phi(n)
@@ -98,3 +97,8 @@ def test_coprimes(n):
 def test_coprimes_cutoff(n, cutoff):
     expected = [k for k in reference_coprimes(n) if k < n and (cutoff == 0 or k < cutoff)]
     assert coprimes(n, cutoff=cutoff) == expected
+
+
+@pytest.mark.parametrize('n', [0, -1, -12])
+def test_euler_phi_naive_non_positive(n):
+    assert euler_phi_naive(n) == 0

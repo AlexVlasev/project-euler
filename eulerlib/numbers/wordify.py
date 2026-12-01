@@ -38,8 +38,10 @@ def characters2(n: int) -> int:
 scoring = {letter: index for index, letter in enumerate(ascii_lowercase, start=1)}
 
 
-def score(string):
+def score(string: str) -> int:
+    if not isinstance(string, str):
+        raise InvalidArgumentError(f'Expected a string. {type(string)} provided.')
     total = 0
-    for s in string:
+    for s in string.lower():
         total += scoring[s]
     return total

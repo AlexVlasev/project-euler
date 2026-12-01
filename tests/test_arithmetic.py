@@ -27,10 +27,6 @@ def test_get_mobius(limit):
     assert list(get_mobius(limit, sieve_direct(limit))) == expected
 
 
-@pytest.mark.xfail(
-    reason='verbose progress divides by len(primes) // 100, which is 0 below 100 primes',
-    strict=True,
-)
 def test_get_mobius_verbose_with_few_primes():
     assert list(get_mobius(10, sieve_direct(10), verbose=True))[:3] == [(1, 1), (2, -1), (3, -1)]
 

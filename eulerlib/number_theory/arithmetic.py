@@ -193,7 +193,7 @@ def get_mobius(limit: int, primes: list[int], verbose: bool = False) -> SortedLi
     round = 0
 
     for i, p in enumerate(primes[::-1]):
-        if verbose and i and i % delta == 0:
+        if verbose and delta != 0 and i and i % delta == 0:
             round += 1
             print(f'{round} % done -- {len(mobius)}')
 
@@ -228,6 +228,11 @@ def divisor_sigma(number: int, power: int) -> int:
 
 
 def euler_phi_naive(n: int) -> int:
+    # phi(n) counts 1 <= k <= n coprime to n; coprimes(n) stops below n, which only matters for 1
+    if n <= 0:
+        return 0
+    if n == 1:
+        return 1
     return len(coprimes(n))
 
 

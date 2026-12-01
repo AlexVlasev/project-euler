@@ -78,6 +78,9 @@ def get_partitions(number, limit):
 def partitions_partial_cached(target, elements: list):
     # def partitions(target, elements: list):
 
+    if target == 0:
+        return 1
+
     if len(elements) == 0:
         if target == 0:
             return 1
@@ -99,28 +102,21 @@ def partitions_partial_cached(target, elements: list):
 
 @cache
 def count_partitions(target, elements: tuple):
-    # def partitions(target, elements: list):
-
+    # Distinct sub-multisets of elements that sum to target; equal elements must be adjacent
     if target < 0:
         return 0
     if target == 0:
         return 1
     if sum(elements) < target:
         return 0
-    if elements and target == elements[0]:
-        if len(elements) > 1 and elements[0] == elements[1]:
-            return 1 + count_partitions(target, elements[2:])
-        return 1 + count_partitions(target, elements[1:])
 
-    # parts = set()
-    count = 0
     e = elements[0]
     els = tuple(elements[1:])
-    els_ = els[1:] if els and els[0] == e else els
-    count += count_partitions(target, els_)
-    count += count_partitions(target - e, els)
-
-    return count
+    # Leaving e out means leaving out every copy of it, so equal elements aren't counted twice
+    els_ = els
+    while els_ and els_[0] == e:
+        els_ = els_[1:]
+    return count_partitions(target, els_) + count_partitions(target - e, els)
 
 
 def partitions(n: int) -> int:
@@ -325,34 +321,22 @@ class Partitions:
 
 
 @cache
-def get_partition_tuples_cached(target, elements: tuple):
-    # def partitions(target, elements: list):
-
+def get_partition_tuples_cached(target, elements: tuple) -> set[tuple[int, ...]]:
+    # The sub-multisets that count_partitions counts, as tuples
     if target < 0:
         return set()
     if target == 0:
-        return set(tuple())
+        return {()}
     if sum(elements) < target:
         return set()
-    if elements and target == elements[0]:
-        return {(elements[0],)}.union(get_partition_tuples_cached(target, elements[1:]))
 
-    # parts = set()
-    count = 0
-    parts = []
     e = elements[0]
     els = tuple(elements[1:])
-    els_ = els[1:] if els[0] == e else els
-    for p in get_partition_tuples_cached(target, els_):
-        # parts.add(p)
-        parts.append(p)
-        count += 1
-    for p in get_partition_tuples_cached(target - e, els):
-        # parts.add((e, *p))
-        parts.append((e, *p))
-        count += 1
-
-    return parts
+    els_ = els
+    while els_ and els_[0] == e:
+        els_ = els_[1:]
+    without_e = get_partition_tuples_cached(target, els_)
+    return without_e | {(e, *p) for p in get_partition_tuples_cached(target - e, els)}
 
 
 def partition2(n, lis):
