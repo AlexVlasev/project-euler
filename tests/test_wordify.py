@@ -2,7 +2,7 @@ import pytest
 from hypothesis import given, strategies as st
 
 from eulerlib.errors import InvalidArgumentError
-from eulerlib.numbers.wordify import characters2, score
+from eulerlib.numbers.wordify import chars_in_number, score
 
 ONES = 'zero one two three four five six seven eight nine'.split()
 TEENS = 'ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split()
@@ -36,24 +36,26 @@ def test_reference_examples():
 
 
 def test_characters2_matches_reference():
-    assert [characters2(n) for n in range(10000)] == [0] + [letters(n) for n in range(1, 10000)]
+    assert [chars_in_number(n) for n in range(10000)] == [0] + [letters(n) for n in range(1, 10000)]
 
 
 def test_characters2_total_up_to_1000():
-    assert sum(characters2(n) for n in range(1, 1001)) == sum(letters(n) for n in range(1, 1001))
+    assert sum(chars_in_number(n) for n in range(1, 1001)) == sum(
+        letters(n) for n in range(1, 1001)
+    )
 
 
 @pytest.mark.parametrize(
     'n, expected', [(2000, 11), (1100, 21), (3100, 23), (1001, 17), (1000, 11)]
 )
 def test_characters2_thousands(n, expected):
-    assert characters2(n) == letters(n) == expected
+    assert chars_in_number(n) == letters(n) == expected
 
 
 @pytest.mark.parametrize('n', [-1, 10000, 12000])
 def test_characters2_out_of_range(n):
     with pytest.raises(InvalidArgumentError):
-        characters2(n)
+        chars_in_number(n)
 
 
 @given(st.text(alphabet='abcdefghijklmnopqrstuvwxyz', max_size=20))

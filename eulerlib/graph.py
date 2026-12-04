@@ -49,6 +49,46 @@ def dijkstra(s: int, V: Iterable[int], E: Mapping[tuple[int, int], float]) -> li
     return [dist[v] for v in vertices]
 
 
+def mst_prim[V: Hashable](
+    vertices: Iterable[V],
+    edges: Mapping[V, Iterable[V]],
+    weights: Mapping[tuple[V, V], float],
+):
+    cheapest_cost = {v: inf for v in vertices}
+    cheapest_edge: dict[V, None | tuple[V, V]] = {v: None for v in vertices}
+    explored = set()
+    unexplored = {v for v in vertices}
+
+    start = list(unexplored)[0]
+    cheapest_cost[start] = 0
+
+    while unexplored:
+        current = min(unexplored, key=lambda v: cheapest_cost[v])
+        unexplored.remove(current)
+        explored.add(current)
+
+        for neighbor in edges[current]:
+            if neighbor not in unexplored:
+                continue
+
+            weight = weights[(current, neighbor)]
+            if weight >= cheapest_cost[neighbor]:
+                continue
+
+            cheapest_cost[neighbor] = weight
+            cheapest_edge[neighbor] = (current, neighbor)
+
+    result_edges = list()
+    for vertex in vertices:
+        if cheapest_edge[vertex]:
+            result_edges.append(cheapest_edge[vertex])
+
+    return result_edges
+
+
+# type: ignore
+
+
 # UNUSED: not imported by any solution; kept for reference.
 
 

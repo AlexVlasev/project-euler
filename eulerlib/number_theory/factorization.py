@@ -12,7 +12,9 @@ CACHE = dict()
 
 
 def factorize(
-    number: int, prime_numbers: Iterable[int] | None = None, cached: bool = False
+    number: int,
+    prime_numbers: Iterable[int] | None = None,
+    cached: bool = False,
 ) -> FactorDict:
     """
     Factorize a number via trial division by the primes up to its square root.

@@ -7,7 +7,7 @@ tens = {2: 6, 3: 6, 4: 5, 5: 5, 6: 5, 7: 7, 8: 6, 9: 6}
 teens = {10: 3, 11: 6, 12: 6, 13: 8, 14: 8, 15: 7, 16: 7, 17: 9, 18: 8, 19: 8}
 
 
-def characters2(n: int) -> int:
+def chars_in_number(n: int) -> int:
     """
     Number of letters in n written out in British English, with "and",
     e.g. 342 is "three hundred and forty-two". Supports 0 <= n < 10000.
@@ -19,15 +19,15 @@ def characters2(n: int) -> int:
         r = n % 1000
         chars = digits[n // 1000] + 8  # x thousand
         if 0 < r < 100:
-            chars += 3 + characters2(r)  # and ...
+            chars += 3 + chars_in_number(r)  # and ...
         elif r >= 100:
-            chars += characters2(r)
+            chars += chars_in_number(r)
         return chars
     elif n >= 100:
         r = n % 100
         if r == 0:
             return digits[n // 100] + 7  # x hundred
-        return digits[n // 100] + 7 + 3 + characters2(r)  # x hundred and ...
+        return digits[n // 100] + 7 + 3 + chars_in_number(r)  # x hundred and ...
     elif n >= 20:
         return tens[n // 10] + digits[n % 10]
     elif n >= 10:

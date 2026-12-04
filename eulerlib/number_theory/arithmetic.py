@@ -72,6 +72,9 @@ class Factorization:
     def __str__(self):
         return str(self.factors)
 
+    def __hash__(self) -> int:
+        return hash(','.join(map(str, self.factors.items())))
+
 
 def build_factorizations(
     limit, primes: list[int], verbose: bool = False

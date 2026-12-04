@@ -1,8 +1,7 @@
 from typing import Callable
 from collections.abc import Sequence
 from functools import cache
-
-import numpy as np
+from math import isqrt
 
 from eulerlib.errors import (
     EmptyItemListError,
@@ -26,7 +25,7 @@ class PartitionsFromList:
     This uses a recursive algorithm without pentagonal numbers.
     """
 
-    def __init__(self, array: Sequence[int]):
+    def __init__(self, array: Sequence[int], mod: int | None = None):
         self.array_set = set(array)
         if len(self.array_set) == 0:
             raise Exception("Array supplied to Partitions class must have length > 0")
@@ -37,6 +36,8 @@ class PartitionsFromList:
 
         self.minimum = min(self.array_set)
         self.maximum = max(self.array_set)
+        self.num_elements = len(self.array)
+        self.mod = mod
 
     @cache
     def partition(self, element: int, maximum: int | None = None) -> int:
@@ -61,6 +62,38 @@ class PartitionsFromList:
         # print(element, maximum, count)
         return count
 
+    @cache
+    def partition_unique(
+        self,
+        element: int,
+        maximum: int | None = None,
+    ) -> int:
+        # print(element, maximum)
+        if maximum is None:
+            max_element = self.maximum
+        else:
+            max_element = maximum
+        if element == 0:
+            return 1
+        if element < self.minimum:
+            return 0
+        if element == self.minimum:
+            return 1
+
+        count = 0
+        for i, a in enumerate(self.array):
+            if a > element or a > max_element:
+                break
+            if i > 0:
+                aa = self.array[i - 1]
+                if self.mod:
+                    count = (count + self.partition_unique(element - a, aa)) % self.mod
+                else:
+                    count += self.partition_unique(element - a, aa)
+
+        # print(element, maximum, count)
+        return count
+
 
 def get_partitions(number, limit):
     if number == 0:
@@ -76,8 +109,6 @@ def get_partitions(number, limit):
 
 
 def partitions_partial_cached(target, elements: list):
-    # def partitions(target, elements: list):
-
     if target == 0:
         return 1
 
@@ -120,28 +151,29 @@ def count_partitions(target, elements: tuple):
 
 
 def partitions(n: int) -> int:
+    # Via pentagonal numbers
     if n < 0:
         return 0
 
-    try:
-        return PARTITIONS[n]
-    except KeyError:
-        s = np.sqrt(1 + 24 * n)
-        k = int((-1 - s) / 6.0) - 1
-        k_max = int((-1 + s) / 6.0 + 1)
-        total = 0
-        while k <= k_max:
-            if k != 0:
-                try:
-                    p = PENTAGONALS[k]
-                except KeyError:
-                    PENTAGONALS[k] = k * (3 * k - 1) // 2
-                    p = PENTAGONALS[k]
-                parity = 1 if k % 2 == 0 else -1
-                total += (-1) * parity * partitions(n - p)
-            k += 1
-        PARTITIONS[n] = total
-        return total
+    parts = PARTITIONS.get(n)
+    if parts is not None:
+        return parts
+
+    root = isqrt(1 + 24 * n)
+    k = -(root + 1) // 6 - 1
+    k_max = (root - 1) // 6 + 1
+    total = 0
+    while k <= k_max:
+        if k != 0:
+            penta = PENTAGONALS.get(k)
+            if penta is None:
+                PENTAGONALS[k] = k * (3 * k - 1) // 2
+                penta = PENTAGONALS[k]
+            parity = 1 if k % 2 == 0 else -1
+            total += (-1) * parity * partitions(n - penta)
+        k += 1
+    PARTITIONS[n] = total
+    return total
 
 
 def partition_a_list(elements: list[object], partition: list[int]) -> list[list[object]]:
@@ -321,7 +353,7 @@ class Partitions:
 
 
 @cache
-def get_partition_tuples_cached(target, elements: tuple) -> set[tuple[int, ...]]:
+def get_partition_tuples_cached(target: int, elements: tuple[int, ...]) -> set[tuple[int, ...]]:
     # The sub-multisets that count_partitions counts, as tuples
     if target < 0:
         return set()

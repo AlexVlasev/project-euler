@@ -1,5 +1,6 @@
 from math import gcd, lcm
 from functools import reduce
+from typing import Iterable
 
 from eulerlib.errors import InvalidArgumentError
 from eulerlib.number_theory.factorization import factorize
@@ -54,13 +55,13 @@ def mod_inverse(number: int, mod: int) -> int | None:
         return None
 
 
-def mult_order_1(number: int, pair: tuple[int, int]) -> int:
+def mult_order_1(number: int, pair: tuple[int, int], primes: Iterable[int] | None = None) -> int:
     """Multiplicative order of number modulo prime**exponent, or -1 if they are not coprime"""
     prime, exponent = pair
     mod = prime**exponent
     phi = (prime - 1) * (prime ** (exponent - 1))  #  = Phi(p**e) where p prime
     powers = [1]
-    for factor, power_of_factor in factorize(phi).items():
+    for factor, power_of_factor in factorize(phi, prime_numbers=primes).items():
         powers = [power * factor**index for index in range(1 + power_of_factor) for power in powers]
     powers.sort()
 
@@ -70,10 +71,10 @@ def mult_order_1(number: int, pair: tuple[int, int]) -> int:
     return -1
 
 
-def mult_order(num: int, mod: int) -> int:
+def mult_order(num: int, mod: int, primes: Iterable[int] | None = None) -> int:
     if gcd(num, mod) != 1:
         raise InvalidArgumentError(f'{num} and {mod} must be coprime')
-    mofs = (mult_order_1(num, r) for r in factorize(mod).items())
+    mofs = (mult_order_1(num, r) for r in factorize(mod, prime_numbers=primes).items())
     return reduce(lcm, mofs, 1)
 
 

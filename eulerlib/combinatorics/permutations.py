@@ -11,7 +11,10 @@ def permutations_basic(chars: str) -> list[str]:
 
 
 def get_permutations[T](
-    elements: Iterable[T], n: int, option: str = "default", style: str = "default"
+    elements: Iterable[T],
+    n: int,
+    option: str = "default",
+    style: str = "default",
 ) -> list[tuple[T, ...]] | list[list[T]]:
     perms = list(permutations(elements, n))
     if option == "unique":

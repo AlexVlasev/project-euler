@@ -9,7 +9,7 @@ TEMPLATE = '''from eulerlib.solution import Solution
 
 
 def solve():
-    pass
+    return ''
 
 
 solution = Solution(solve)
