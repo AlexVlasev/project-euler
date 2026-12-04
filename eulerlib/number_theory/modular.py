@@ -17,7 +17,7 @@ def divides(a: int, b: int) -> bool:
 
 def primitive_root(prime: int, gen_primes: bool = True, prime_list: list[int] = []) -> int | None:
     phi = prime - 1
-    factorization = factorize(phi, None if gen_primes else prime_list)
+    factorization = factorize(phi, prime_numbers=None if gen_primes else prime_list)
     # print(factorization)
     factors = list(factorization)
     # print(factors)
