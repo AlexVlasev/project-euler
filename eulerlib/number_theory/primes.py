@@ -1,7 +1,7 @@
 from functools import cache
-from itertools import count
+from itertools import count, compress
 from math import isqrt, sqrt
-from collections.abc import Generator, Sequence
+from collections.abc import Generator, Sequence, Iterator
 
 from eulerlib.iteration import product
 
@@ -48,22 +48,34 @@ def sieve(limit: int | None = None) -> Generator[int]:
         yield prime
 
 
-def sieve_direct(n: int) -> list[int]:
-    if n < 2:
-        return []
-    if n == 2:
-        return [2]
+def sieve_direct(
+    limit: int,
+    iterator: bool = False,
+    return_raw: bool = False,
+) -> list[int] | compress | bytearray:
+    if limit < 2:
+        return bytearray(max(0, limit + 1)) if return_raw else []
 
-    candidates = [True for _ in range(0, n + 1)]
-    if n > 2:
-        candidates[1] = False
+    candidates = bytearray(b"\x01") * (limit + 1)
+    candidates[0] = 0
+    candidates[1] = 0
 
-    sqrtn = isqrt(n)
-    for i in range(2, sqrtn + 1):
-        if candidates[i]:
-            candidates[i * i : n + 1 : i] = [False] * len(range(i * i, n + 1, i))
+    sqrtn = isqrt(limit)
+    for div in range(2, sqrtn + 1):
+        if candidates[div]:
+            length = limit // div - div + 1
+            candidates[div * div : limit + 1 : div] = b"\x00" * length
 
-    return [k for k in range(2, n + 1) if candidates[k]]
+    if return_raw:
+        return candidates
+    if iterator and return_raw:
+        raise print('Warning: raw primes list is returned directly, not as an iterator')
+
+    it = compress(range(0, limit + 1), candidates)
+    if iterator:
+        return it
+
+    return list(it)
 
 
 @cache
